@@ -126,6 +126,8 @@
   .btn-toggle[aria-pressed="false"]{color:var(--dim)}
   .btn-toggle[aria-pressed="false"] .led{background:#3a4a57;box-shadow:none}
   .btn-toggle:disabled{opacity:.5;cursor:not-allowed}
+  /* na RETRO CAM nao ha emocao, entao o interruptor dela tambem sai */
+  .btn-toggle[hidden]{display:none}
   .r-fps #fpsOut{color:#ff4d4d;font-weight:700}
 
   /* ---------- legenda de gestos ---------- */
@@ -266,7 +268,7 @@
   </div>
 
   <h1>Hand-Tracking <span class="ar">AR</span> User Interface</h1>
-  <p class="sub">Dois modos no mesmo site. Em <b>Gestos</b>, a câmera reconhece quatro gestos — HUD circular, <b>“Pinch detected”</b>, confetes e foguinho — e uma caixa branca acompanha o seu rosto estimando a <b>emoção facial</b>. Na <b>Câmera gestual</b>, você faz uma moldura com as duas mãos pra tirar foto em preto e branco sem tocar em nada, ou desenha no ar com o indicador. Nada sai do seu aparelho.</p>
+  <p class="sub">Dois modos no mesmo site. Em <b>Gestos</b>, a câmera reconhece quatro gestos — HUD circular, <b>“Pinch detected”</b>, confetes e foguinho — e uma caixa branca acompanha o seu rosto estimando a <b>emoção facial</b> — só nesse modo. Na <b>Câmera gestual</b> (RETRO CAM) a emoção sai de cena e todos os frames ficam com as mãos: você faz uma moldura com as duas mãos pra tirar foto em preto e branco sem tocar em nada, ou desenha no ar com o indicador. Nada sai do seu aparelho.</p>
 
   <div class="modos" role="group" aria-label="Modo do site">
     <button id="modoGestos" type="button" aria-pressed="true"><span class="cod">01</span>Gestos</button>
@@ -302,7 +304,7 @@
         <line x1="18" y1="82" x2="82" y2="18" stroke="#fff" stroke-width="1.5" opacity=".8"/>
         <circle cx="50" cy="50" r="4" fill="#ff2b2b"/>
       </svg>
-      <h2>Pronto pra rastrear a sua mão e o seu rosto</h2>
+      <h2>Pronto pra rastrear as suas mãos</h2>
       <p>A câmera só liga quando você clicar, e o vídeo é processado <code>só no seu aparelho</code> — nenhum frame é enviado pra servidor.</p>
       <div class="btns">
         <button class="btn-main" id="btnStart" type="button">
@@ -317,7 +319,7 @@
     <div class="veil" id="veilLoad" hidden>
       <div class="spinner" role="status" aria-label="Carregando"></div>
       <div class="loadline" id="loadText">&gt; carregando modelos…</div>
-      <p>Na primeira vez o MediaPipe baixa os modelos da mão e do rosto (alguns MB). Depois ficam em cache e abrem rápido.</p>
+      <p>Na primeira vez o MediaPipe baixa os modelos que o modo precisa (alguns MB) — o do rosto, só no modo Gestos. Depois ficam em cache e abrem rápido.</p>
     </div>
 
     <!-- erro / permissão -->
@@ -475,10 +477,10 @@
         <g fill="#ff2b2b"><circle cx="36" cy="72" r="2.6"/><circle cx="64" cy="72" r="2.6"/></g>
       </svg>
       <div>
-        <span class="code" id="emocaoCode">FACE · EMOÇÃO</span>
+        <span class="code" id="emocaoCode">FACE · SÓ NO MODO GESTOS</span>
         <h3>Emoção facial</h3>
-        <p>Não precisa fazer gesto nenhum: a caixa branca acompanha o seu rosto e o rótulo acima dela mostra o que a expressão parece ser — <b>feliz</b> quando você sorri, <b>surpreso</b> com a boca bem aberta, <b>sério</b> de sobrancelha franzida e <b>neutro</b> no resto do tempo, sempre com o percentual de confiança, igual à demo 3 do vídeo.</p>
-        <p class="nota">É uma estimativa divertida feita no seu navegador a partir dos pontos do rosto (boca e sobrancelhas) — não é um diagnóstico, e nenhum frame sai do aparelho. Se pesar no seu celular, desligue no botão “Emoção facial” logo acima dos cartões.</p>
+        <p><b>Só no modo Gestos</b> — na Câmera gestual (RETRO CAM) ela não aparece, e todos os frames ficam com as mãos. Aqui não precisa fazer gesto nenhum: a caixa branca acompanha o seu rosto e o rótulo acima dela mostra o que a expressão parece ser — <b>feliz</b> quando você sorri, <b>surpreso</b> com a boca bem aberta, <b>sério</b> de sobrancelha franzida e <b>neutro</b> no resto do tempo, sempre com o percentual de confiança, igual à demo 3 do vídeo.</p>
+        <p class="nota">É uma estimativa divertida feita no seu navegador a partir dos pontos do rosto (boca e sobrancelhas) — não é um diagnóstico, e nenhum frame sai do aparelho. Se pesar no seu celular, desligue no botão “Emoção facial”, que aparece no modo Gestos logo acima dos cartões.</p>
       </div>
     </article>
   </section>
@@ -547,12 +549,12 @@
 
   <div class="tips">
     <span><i>01</i> Punho fechado ele lê <b style="font-family:var(--mono);font-size:12px;color:var(--muted)">FIST</b> e não solta nada — os confetes só vêm quando o polegar sobe de verdade.</span>
-    <span><i>02</i> O vídeo é espelhado, igual preview de webcam: mexeu pra direita, o HUD e a caixa do rosto vão pra direita.</span>
-    <span><i>03</i> A emoção lê melhor de frente pra câmera, com luz no rosto e sem a mão tapando a boca.</span>
+    <span><i>02</i> O vídeo é espelhado, igual preview de webcam: mexeu pra direita, o HUD vai pra direita — e a caixa do rosto também, no modo Gestos.</span>
+    <span><i>03</i> No modo Gestos, a emoção lê melhor de frente pra câmera, com luz no rosto e sem a mão tapando a boca.</span>
   </div>
 
   <footer>
-    BASE · MediaPipe Hands (21 landmarks, até 2 mãos) + FaceMesh (468 landmarks), alternando os frames · canvas 2D · referências: <a href="https://www.youtube.com/shorts/3XtIIPREjOc" target="_blank" rel="noopener">Shorts de visão computacional</a> (demos 2 e 3) e <a href="https://www.youtube.com/shorts/8tnF4507yo0" target="_blank" rel="noopener">Gesture-Controlled Camera</a><br>
+    BASE · MediaPipe Hands (21 landmarks, até 2 mãos) + FaceMesh (468 landmarks, só no modo Gestos — na RETRO CAM todos os frames são das mãos) · canvas 2D · referências: <a href="https://www.youtube.com/shorts/3XtIIPREjOc" target="_blank" rel="noopener">Shorts de visão computacional</a> (demos 2 e 3) e <a href="https://www.youtube.com/shorts/8tnF4507yo0" target="_blank" rel="noopener">Gesture-Controlled Camera</a><br>
     Pra expandir: novos gestos entram em <span style="color:var(--cyan)">reconhecerGesto()</span>, novos efeitos em <span style="color:var(--cyan)">EFEITOS</span>, novas emoções em <span style="color:var(--cyan)">reconhecerEmocao()</span> e a moldura/contagem/captura/desenho moram na seção <span style="color:var(--yellow)">CÂMERA GESTUAL</span> — o código está comentado nesses pontos. O “snap” citado na descrição do vídeo não aparece nele e é difícil de detectar com confiança, então a foto sai da moldura ou do botão.
   </footer>
 </div>
@@ -561,7 +563,8 @@
      O locateFile mais abaixo aponta os arquivos do modelo pro mesmo CDN. -->
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 <!-- MediaPipe FaceMesh: os 468 pontos do rosto, também rodando no navegador.
-     É dele que saem a caixa branca e a estimativa de emoção (demo 3). -->
+     É dele que saem a caixa branca e a estimativa de emoção (demo 3), e ele
+     só entra em cena no modo Gestos — na RETRO CAM nem recebe frames. -->
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"></script>
 <script>
 "use strict";
@@ -615,7 +618,7 @@ const estado = {
   stream: null,
   hands: null,
   processando: false,
-  // Emoção facial (demo 3)
+  // Emoção facial (demo 3) — só no modo Gestos; a RETRO CAM não a usa
   emocaoLigada: true,      // começa ligada; o botão embaixo do palco desliga
   faceMesh: null,
   faceMeshPronto: false,   // só depois do primeiro frame (é ele que baixa os pesos)
@@ -925,6 +928,9 @@ function retanguloArredondado(x, y, l, a, r){
    escura pra ler bem sobre qualquer fundo. A câmera e a prévia usam
    exatamente esta função. */
 function desenharCaixaEmocao(){
+  // Trava na porta: na Câmera gestual (RETRO CAM) não há caixa nem
+  // rótulo, mesmo que tenha sobrado algum estado do rosto.
+  if (emCameraGestual()) return;
   if (!estado.caixa || estado.rostoAlfa < 0.02) return;
   const a = projetar({ x: estado.caixa.x1, y: estado.caixa.y1 });
   const b = projetar({ x: estado.caixa.x2, y: estado.caixa.y2 });
@@ -1421,7 +1427,10 @@ function desenharEsqueleto(m){
    Este modo mora separado dos Gestos de propósito: lá a palma aberta
    é o HUD e o indicador é o foguinho; aqui a palma segurada troca de
    submodo e o indicador desenha. Um seletor acima do vídeo decide
-   qual mundo está valendo, e a emoção facial atravessa os dois.
+   qual mundo está valendo. A emoção facial fica só nos Gestos: aqui
+   não há caixa no rosto nem rótulo, e o FaceMesh nem recebe frames —
+   todos vão pro Hands, que é quem precisa de resposta rápida pra
+   moldura e pro traço.
 
    Submodo CAMERA:  duas mãos em "L" formam a moldura, o miolo vira
                     preto e branco, a contagem 3-2-1 dispara sozinha
@@ -1441,6 +1450,29 @@ function submodoAtual(){
   return estado.submodo;
 }
 function mostrarAviso(texto, t){ estado.aviso = { texto, ate: t + 1.4 }; }
+
+/* A emoção só está valendo no modo Gestos, e mesmo assim só se o
+   interruptor estiver ligado. Na prévia quem manda é a fase do ciclo,
+   então esta conta serve pros dois: câmera real e prévia. */
+function emocaoAtiva(){
+  return estado.emocaoLigada && !emCameraGestual();
+}
+/* Apaga o rosto inteiro na hora, sem fade: é o que impede a caixa de
+   ficar congelada na tela ao entrar na RETRO CAM com a câmera ligada.
+   Não mexe em emocaoLigada — ao voltar pros Gestos, a emoção retorna
+   exatamente como estava, ligada ou desligada. */
+function limparRosto(){
+  estado.rostoPresente = false;
+  estado.caixa = null; estado.caixaAlvo = null;
+  estado.rostoAlfa = 0; estado.previaRosto = null;
+  emocaoCandidata = "neutro"; emocaoSequencia = 0;
+}
+/* O interruptor da emoção não faz sentido onde não há emoção, então
+   ele some na RETRO CAM (e nas fases dela na prévia) e reaparece
+   sozinho ao voltar pros Gestos. */
+function atualizarBotaoEmocao(){
+  $("btnEmocao").hidden = emCameraGestual();
+}
 
 // [frame-inicio]  (marcas pra testar o reconhecimento fora da página)
 /* Quais dedos estão estendidos, com a mesma régua do reconhecerGesto:
@@ -1515,8 +1547,8 @@ function contagemAtual(t){
 /* O miolo em preto e branco, o efeito marcante do vídeo: a mesma
    região do vídeo é redesenhada por cima, recortada no retângulo e
    com grayscale + contraste. Fora da moldura tudo continua colorido.
-   Na prévia não há vídeo, então quem é redesenhado em P&B é o rosto
-   sintético, sobre um fundo cinza. */
+   Na prévia não há vídeo, então o miolo fica um fundo cinza com a
+   grade — sem rosto sintético, porque a RETRO CAM não tem emoção. */
 function desenharMioloPB(r, t){
   ctx.save();
   ctx.beginPath(); ctx.rect(r.x, r.y, r.l, r.a); ctx.clip();
@@ -1535,10 +1567,6 @@ function desenharMioloPB(r, t){
     for (let x = r.x % 44; x < L; x += 44){ ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.a); }
     for (let y = r.y % 44; y < A; y += 44){ ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.l, y); }
     ctx.stroke();
-    if (estado.previaRosto && estado.emocaoLigada){
-      ctx.filter = "grayscale(1) contrast(1.25) brightness(1.35)";
-      desenharRostoPrevia(t);
-    }
   }
   ctx.filter = "none";
   ctx.restore();
@@ -1914,7 +1942,7 @@ function desenhar(agora){
     else for (const k of ["x1","y1","x2","y2"])
       estado.caixa[k] += (estado.caixaAlvo[k] - estado.caixa[k]) * 0.28;
   }
-  const alfaRostoAlvo = (estado.rostoPresente && estado.emocaoLigada) ? 1 : 0;
+  const alfaRostoAlvo = (estado.rostoPresente && emocaoAtiva()) ? 1 : 0;
   estado.rostoAlfa += (alfaRostoAlvo - estado.rostoAlfa) * 0.12;
   estado.emocaoConf += (estado.emocaoConfAlvo - estado.emocaoConf) * 0.07;
 
@@ -1933,9 +1961,9 @@ function desenhar(agora){
   // de qualquer efeito, do esqueleto e (por serem canvas) dos textos
   desenharConfetes(dt, t);
 
-  // Depois o rosto da prévia. A caixa branca vem mais adiante, por cima
-  // da moldura em P&B — a emoção continua legível nos dois modos.
-  if (estado.modo === "previa" && estado.emocaoLigada && estado.previaRosto)
+  // Depois o rosto da prévia, só na fase dos Gestos. Nas fases da
+  // RETRO CAM (moldura e desenho) não há rosto nem caixa de emoção.
+  if (!gestual && estado.modo === "previa" && estado.emocaoLigada && estado.previaRosto)
     desenharRostoPrevia(t);
 
   if (gestual){
@@ -1944,7 +1972,7 @@ function desenhar(agora){
     desenharTracos();
     if (submodoAtual() === "CAMERA") desenharMoldura(t);
   }
-  desenharCaixaEmocao();
+  if (!gestual) desenharCaixaEmocao();   // emoção é só do modo Gestos
 
   if (mao && !gestual){
     for (const [nome, alfa] of Object.entries(estado.opacidade))
@@ -2006,11 +2034,14 @@ setInterval(() => {
   $("cardPinch").classList.toggle("active", !emCameraGestual() && estado.maoPresente && estado.gesto === "PINCH");
   $("cardThumb").classList.toggle("active", !emCameraGestual() && estado.maoPresente && estado.gesto === "THUMB_UP");
   $("cardIndex").classList.toggle("active", !emCameraGestual() && estado.maoPresente && estado.gesto === "INDEX_UP");
-  const rostoNaTela = estado.rostoPresente && estado.emocaoLigada && estado.modo !== "parado";
+  // O cartão e o interruptor seguem o modo de verdade — inclusive na
+  // prévia, que passeia pelos dois mundos sozinha.
+  atualizarBotaoEmocao();
+  const rostoNaTela = estado.rostoPresente && emocaoAtiva() && estado.modo !== "parado";
   $("cardEmocao").classList.toggle("active", rostoNaTela);
   $("emocaoCode").textContent = rostoNaTela
     ? "FACE · " + estado.emocao.toUpperCase() + " " + Math.round(estado.emocaoConf) + "%"
-    : "FACE · EMOÇÃO";
+    : "FACE · SÓ NO MODO GESTOS";
 
   // Interface RETRO CAM: relógio de verdade, FPS medido, contador de
   // fotos e a linha de status colorida que segue a ação.
@@ -2112,6 +2143,10 @@ function aoReceberResultado(res){
 
 function aoReceberRosto(res){
   contarFrame();
+  // Um frame do rosto pode já estar a caminho quando a pessoa troca
+  // pra RETRO CAM. O resultado é descartado aqui, pra caixa não
+  // renascer um instante depois de a troca tê-la apagado.
+  if (emCameraGestual()){ limparRosto(); return; }
   const rosto = res.multiFaceLandmarks && res.multiFaceLandmarks[0];
   if (rosto && estado.emocaoLigada){
     estado.rostoPresente = true;
@@ -2127,6 +2162,9 @@ function aoReceberRosto(res){
 
 async function prepararRosto(){
   if (estado.faceMeshPronto) return estado.faceMesh;
+  // Nem o frame de aquecimento: na Câmera gestual o FaceMesh não
+  // processa frame nenhum, e quem começa por ela nem baixa os pesos.
+  if (emCameraGestual()) return null;
   if (typeof FaceMesh === "undefined")
     throw new Error("rosto-nao-carregou");
   if (!estado.faceMesh){
@@ -2188,18 +2226,23 @@ async function prepararModelo(){
 /* Manda frames pros modelos um de cada vez: só envia o próximo quando
    o anterior termina, então nunca acumula fila nem trava a página.
 
-   O rosto tem menos pressa que a mão: de cada três ciclos, dois são
-   da mão e um é do rosto (mão, mão, rosto). Gesto e moldura vivem de
-   resposta rápida; a caixa da emoção já desliza suavizada por cima da
-   última leitura, então um terço do ritmo não aparece na tela.
-   Com a emoção desligada no botão, todos os frames voltam pra mão. */
+   Isso só vale no modo Gestos, e lá o rosto tem menos pressa que a
+   mão: de cada três ciclos, dois são da mão e um é do rosto (mão,
+   mão, rosto). O gesto vive de resposta rápida; a caixa da emoção já
+   desliza suavizada por cima da última leitura, então um terço do
+   ritmo não aparece na tela.
+
+   Na Câmera gestual (RETRO CAM) a emoção não existe: nenhum frame é
+   enviado ao FaceMesh e todos vão pro Hands — ganho de FPS de quebra,
+   bem onde ele mais faz falta, que é segurando a moldura com as duas
+   mãos. Com a emoção desligada no botão, o mesmo acontece nos Gestos. */
 let cicloModelos = 0;
 async function bombearFrames(){
   if (estado.modo !== "camera" || estado.processando) return;
   if (video.readyState >= 2){
     estado.processando = true;
     let paraRosto = false;
-    if (estado.emocaoLigada && estado.faceMeshPronto){
+    if (emocaoAtiva() && estado.faceMeshPronto){
       paraRosto = cicloModelos % 3 === 2;
       cicloModelos++;
     }
@@ -2246,7 +2289,10 @@ async function ligarCamera(){
     // Primeiro frame de aquecimento: é ele que baixa os pesos do modelo.
     await estado.hands.send({ image: frameParaModelo() });
 
-    if (estado.emocaoLigada && !estado.faceMeshPronto){
+    // Só os Gestos carregam o rosto. Quem liga a câmera já na RETRO
+    // CAM não espera nem baixa o FaceMesh; ele vem se e quando a
+    // pessoa voltar pros Gestos com a emoção ligada.
+    if (emocaoAtiva() && !estado.faceMeshPronto){
       $("loadText").textContent = "> carregando modelo de rosto (FaceMesh)…";
       try { await prepararRosto(); }
       catch (e) { emocaoIndisponivel(); }   // sem rosto, mas com gestos
@@ -2312,6 +2358,7 @@ function pararTudo(voltarInicio = true){
   estado.tracoAtual = null; estado.tracosPrevia = []; estado.previaFase = "gestos";
   estado.swapProgresso = 0; estado.punhoProgresso = 0; estado.aviso = null;
   stage.classList.remove("retro-on");
+  atualizarBotaoEmocao();   // sem prévia, quem manda volta a ser o seletor
   emocaoCandidata = "neutro"; emocaoSequencia = 0;
   sobraConfete = 0; sobraChama = 0; gestoNoQuadroAnterior = "NONE";
   if (estado.stream){ estado.stream.getTracks().forEach(t => t.stop()); estado.stream = null; }
@@ -2386,6 +2433,10 @@ function atualizarPrevia(t){
     estado.maos = []; estado.maosAlvo = []; estado.pontos = null;
     confetes = []; chamas = [];
     if (fase === "gestos") estado.tracosPrevia = [];
+    // Entrou numa fase da RETRO CAM, o rosto sai na hora — sem caixa
+    // congelada por cima da moldura. Ao voltar pros gestos ele renasce.
+    else limparRosto();
+    atualizarBotaoEmocao();
   }
   if (fase === "moldura"){
     atualizarMolduraPrevia(noCiclo - DUR_GESTOS, s);
@@ -2438,11 +2489,13 @@ function atualizarPrevia(t){
   fecharQuadroPrevia(s);
 }
 
-/* O fim comum das três fases da prévia: o rosto continua passando
-   pelas emoções (a emoção atravessa os modos, então a prévia também)
-   e o FPS é o ritmo real do desenho. */
+/* O fim comum das três fases da prévia: na fase dos Gestos o rosto
+   passa pelas emoções; nas fases da RETRO CAM (moldura e desenho) não
+   há rosto nem caixa, igual à câmera real. O FPS é o ritmo real do
+   desenho. */
 function fecharQuadroPrevia(s){
-  if (estado.emocaoLigada) atualizarRostoPrevia(s);
+  if (estado.previaFase !== "gestos") limparRosto();
+  else if (estado.emocaoLigada) atualizarRostoPrevia(s);
   else { estado.rostoPresente = false; estado.previaRosto = null; }
   const agora = performance.now();
   previaFrames.push(agora);
@@ -2476,7 +2529,7 @@ function atualizarMolduraPrevia(s, sTotal){
   const suave = chegada * chegada * (3 - 2 * chegada);
   const tremor = Math.sin(sTotal * 2.1) * 0.0025;
   // Em coordenadas cruas (a projeção espelha): a mão alta abraça o
-  // rosto pela esquerda da tela, a baixa fecha o canto oposto.
+  // área da foto pela esquerda da tela, a baixa fecha o canto oposto.
   const alta = maoEmLPrevia(0.86 + (0.875 - 0.86) * suave, 0.47 - 0.05 * suave + tremor, -1);
   const baixa = maoEmLPrevia(0.56 - 0.02 * suave, 0.88 + 0.04 * suave - tremor, 1);
   estado.maosAlvo = [alta, baixa];
@@ -2675,29 +2728,42 @@ function ligarPrevia(){
   atualizarDica();
 }
 
-/* O interruptor da emoção: desligar devolve todos os frames pra mão,
-   que é o alívio certo se o aparelho estiver suando. Ligar de novo no
-   meio da câmera carrega o FaceMesh na hora, se ele ainda não veio. */
+/* O FaceMesh vem sob demanda, e só quando a emoção está de fato
+   valendo: ligar o interruptor nos Gestos ou voltar da RETRO CAM pros
+   Gestos com ela ligada. Na RETRO CAM esta função não faz nada. */
 let carregandoRosto = false;
-$("btnEmocao").addEventListener("click", async () => {
+async function carregarRostoSePreciso(){
+  if (!emocaoAtiva() || estado.modo !== "camera" || estado.faceMeshPronto || carregandoRosto) return;
+  carregandoRosto = true;
+  $("btnEmocaoTexto").textContent = "Emoção facial: carregando…";
+  try {
+    await prepararRosto();
+    if (estado.emocaoLigada)
+      $("btnEmocaoTexto").textContent = "Emoção facial: ligada";
+  } catch (e) { emocaoIndisponivel(); }
+  carregandoRosto = false;
+}
+
+/* O interruptor da emoção, que só aparece no modo Gestos: desligar
+   devolve todos os frames pra mão, que é o alívio certo se o aparelho
+   estiver suando. Ligar de novo no meio da câmera carrega o FaceMesh
+   na hora, se ele ainda não veio. */
+$("btnEmocao").addEventListener("click", () => {
   estado.emocaoLigada = !estado.emocaoLigada;
   $("btnEmocao").setAttribute("aria-pressed", String(estado.emocaoLigada));
   $("btnEmocaoTexto").textContent =
     "Emoção facial: " + (estado.emocaoLigada ? "ligada" : "desligada");
   if (!estado.emocaoLigada){ estado.rostoPresente = false; return; }
-  if (estado.modo === "camera" && !estado.faceMeshPronto && !carregandoRosto){
-    carregandoRosto = true;
-    $("btnEmocaoTexto").textContent = "Emoção facial: carregando…";
-    try {
-      await prepararRosto();
-      $("btnEmocaoTexto").textContent = "Emoção facial: ligada";
-    } catch (e) { emocaoIndisponivel(); }
-    carregandoRosto = false;
-  }
+  carregarRostoSePreciso();
 });
 
 /* O seletor de modo e os controles da câmera gestual. Trocar de modo
-   não desliga a câmera nem a emoção — só muda o que os gestos significam. */
+   não desliga a câmera; muda o que os gestos significam e onde a
+   emoção mora. Entrar na RETRO CAM apaga o rosto na hora e esconde o
+   interruptor dele. Voltar pros Gestos devolve a emoção exatamente
+   como estava — a troca não encosta em emocaoLigada, então quem tinha
+   desligado continua desligado — e só então o FaceMesh é carregado,
+   se ele ainda não tinha vindo. */
 function atualizarDica(){
   if (estado.modo === "previa"){
     $("underHint").textContent = "// prévia: quatro gestos, depois a moldura com contagem e o desenho no ar — tudo pelo mesmo código da câmera";
@@ -2717,6 +2783,9 @@ function trocarModoUI(novo){
   estado.swapProgresso = 0; estado.punhoProgresso = 0;
   confetes = []; chamas = [];
   for (const nome of Object.keys(estado.opacidade)) estado.opacidade[nome] = 0;
+  if (novo === "camera") limparRosto();   // nada de caixa congelada na RETRO CAM
+  atualizarBotaoEmocao();
+  if (novo === "gestos") carregarRostoSePreciso();
   atualizarDica();
   if (novo === "camera" && estado.modo === "camera")
     mostrarAviso("RETRO CAM · " + estado.submodo, (estado.tempoQuadro || performance.now() / 1000));

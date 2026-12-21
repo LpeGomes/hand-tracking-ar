@@ -26,7 +26,7 @@ Junto com os gestos, o site lê a expressão do rosto: uma caixa branca de canto
 | Sobrancelhas franzidas, boca reta | **sério** |
 | Rosto normal | **neutro** |
 
-É uma estimativa feita no navegador a partir dos pontos do rosto (boca e sobrancelhas), não um diagnóstico. Tem um botão "Emoção facial: ligada/desligada" embaixo do vídeo para desligar se pesar no aparelho.
+É uma estimativa feita no navegador a partir dos pontos do rosto (boca e sobrancelhas), não um diagnóstico. Tem um botão "Emoção facial: ligada/desligada" embaixo do vídeo para desligar se pesar no aparelho. **A emoção roda só no modo Gestos** — na Câmera gestual (RETRO CAM) ela não aparece e todos os frames ficam com as mãos.
 
 ## Câmera gestual
 
