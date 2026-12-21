@@ -35,7 +35,7 @@
   .topbar .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
   .topbar .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
   .topbar .sp{flex:1}
-  .topbar .local{color:var(--cyan)}
+  .topbar .local{color:var(--cyan);white-space:nowrap}
   h1{font-size:clamp(26px,4.6vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:14px 0 8px}
   h1 .ar{color:var(--cyan)}
   .sub{color:var(--muted);font-size:15.5px;line-height:1.55;max-width:640px;margin:0}
@@ -113,12 +113,20 @@
   .veil .steps b{color:var(--ink)}
 
   /* barra embaixo do palco */
-  .underbar{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:46px}
+  .underbar{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:46px;flex-wrap:wrap}
   .underbar .hint{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.04em;line-height:1.5}
   .underbar .sp{flex:1}
   .btn-stop{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:700;font-size:13.5px;padding:0 16px;min-height:40px}
   .btn-stop:hover{color:#ffb4b4;border-color:#5b2a2a}
   .btn-stop[hidden]{display:none}
+  .btn-toggle{background:rgba(10,16,22,.7);color:var(--ink);border:1px solid var(--line2);
+    font-weight:700;font-size:13px;padding:0 14px;min-height:40px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .btn-toggle .led{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:none}
+  .btn-toggle[aria-pressed="false"]{color:var(--dim)}
+  .btn-toggle[aria-pressed="false"] .led{background:#3a4a57;box-shadow:none}
+  .btn-toggle:disabled{opacity:.5;cursor:not-allowed}
+  .r-fps #fpsOut{color:#ff4d4d;font-weight:700}
 
   /* ---------- legenda de gestos ---------- */
   .gestures{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
@@ -134,6 +142,10 @@
   .gcard.pinchcard .code{color:var(--yellow)}
   .gcard.thumbcard .code{color:#ff7eb0}
   .gcard.firecard .code{color:#ff9a3d}
+  .gcard.facecard{grid-column:1/-1}
+  .gcard.facecard .code{color:#fff}
+  .gcard.active.facecard{border-color:#5c7181;box-shadow:0 0 0 1px rgba(255,255,255,.35), 0 10px 30px rgba(0,0,0,.35)}
+  .gcard .nota{color:var(--dim);font-size:12.5px}
   .gcard p{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
   .tips{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;color:var(--dim);font-size:13px}
   .tips span{display:inline-flex;gap:7px;align-items:baseline}
@@ -173,12 +185,12 @@
     <span class="dot" id="statusDot"></span>
     <span id="statusText">Câmera desligada</span>
     <span class="sp"></span>
-    <span class="hide-s">MediaPipe Hands ·</span>
+    <span class="hide-s">MediaPipe Hands + FaceMesh ·</span>
     <span class="local">100% local</span>
   </div>
 
   <h1>Hand-Tracking <span class="ar">AR</span> User Interface</h1>
-  <p class="sub">A base da demo do vídeo, agora com <b>quatro gestos</b>: a câmera reconhece a sua mão e desenha o esqueleto dela em tempo real — palma aberta abre o HUD circular, pinça dispara o <b>“Pinch detected”</b>, joinha solta uma chuva de confetes e o indicador pra cima acende um foguinho na ponta do dedo. Nada sai do seu aparelho.</p>
+  <p class="sub">As demos 2 e 3 do vídeo no mesmo site: a câmera reconhece a sua mão com <b>quatro gestos</b> — palma aberta abre o HUD circular, pinça dispara o <b>“Pinch detected”</b>, joinha solta uma chuva de confetes e o indicador pra cima acende um foguinho — e, ao mesmo tempo, uma caixa branca acompanha o seu rosto estimando a <b>emoção facial</b>, tipo “feliz (86%)”. Nada sai do seu aparelho.</p>
 
   <section class="stage veil-on" id="stage" aria-label="Vídeo da câmera com efeitos de realidade aumentada">
     <div class="gridbg"></div>
@@ -202,7 +214,7 @@
         <line x1="18" y1="82" x2="82" y2="18" stroke="#fff" stroke-width="1.5" opacity=".8"/>
         <circle cx="50" cy="50" r="4" fill="#ff2b2b"/>
       </svg>
-      <h2>Pronto pra rastrear a sua mão</h2>
+      <h2>Pronto pra rastrear a sua mão e o seu rosto</h2>
       <p>A câmera só liga quando você clicar, e o vídeo é processado <code>só no seu aparelho</code> — nenhum frame é enviado pra servidor.</p>
       <div class="btns">
         <button class="btn-main" id="btnStart" type="button">
@@ -216,8 +228,8 @@
     <!-- carregando -->
     <div class="veil" id="veilLoad" hidden>
       <div class="spinner" role="status" aria-label="Carregando"></div>
-      <div class="loadline" id="loadText">&gt; carregando modelo de mão…</div>
-      <p>Na primeira vez o MediaPipe baixa o modelo (alguns MB). Depois fica em cache e abre rápido.</p>
+      <div class="loadline" id="loadText">&gt; carregando modelos…</div>
+      <p>Na primeira vez o MediaPipe baixa os modelos da mão e do rosto (alguns MB). Depois ficam em cache e abrem rápido.</p>
     </div>
 
     <!-- erro / permissão -->
@@ -235,6 +247,7 @@
   <div class="underbar">
     <span class="hint" id="underHint">// uma mão por vez · mão inteira no quadro · luz de frente ajuda muito</span>
     <span class="sp"></span>
+    <button class="btn-toggle" id="btnEmocao" type="button" aria-pressed="true"><span class="led"></span><span id="btnEmocaoTexto">Emoção facial: ligada</span></button>
     <button class="btn-stop" id="btnStop" type="button" hidden>Desligar</button>
   </div>
 
@@ -333,22 +346,51 @@
         <p>Só o indicador apontando pra cima, com o resto dobrado: um foguinho acende bem na ponta do dedo, tremulando e soltando faíscas, e segue a sua mão enquanto o dedo estiver levantado.</p>
       </div>
     </article>
+    <article class="gcard facecard" id="cardEmocao">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <rect x="14" y="18" width="72" height="78" rx="9" stroke="#fff" stroke-width="3"/>
+        <rect x="10" y="2" width="58" height="15" rx="4" fill="#0a1016" stroke="rgba(255,255,255,.35)"/>
+        <circle cx="18" cy="9.5" r="3" fill="#34d399"/>
+        <g fill="#e8f2f7"><rect x="25" y="7" width="24" height="5" rx="2.5"/><rect x="53" y="7" width="11" height="5" rx="2.5" fill="#8fa6b5"/></g>
+        <ellipse cx="50" cy="58" rx="26" ry="33" stroke="rgba(34,211,238,.45)" stroke-width="1.5"/>
+        <g stroke="rgba(34,211,238,.35)" stroke-width="1">
+          <path d="M24 58 L50 25 L76 58 M24 58 L50 91 L76 58 M33 38 L67 38 M30 76 L70 76"/>
+        </g>
+        <g stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+          <path d="M32 46 Q39 42 46 46"/><path d="M54 46 Q61 42 68 46"/>
+          <path d="M50 52 L47 64 Q50 67 54 64" stroke-width="1.8"/>
+          <path d="M36 72 Q50 84 64 72"/>
+        </g>
+        <g fill="#22d3ee"><circle cx="39" cy="52" r="2.6"/><circle cx="61" cy="52" r="2.6"/><circle cx="50" cy="25" r="2"/><circle cx="24" cy="58" r="2"/><circle cx="76" cy="58" r="2"/><circle cx="50" cy="91" r="2"/></g>
+        <g fill="#ff2b2b"><circle cx="36" cy="72" r="2.6"/><circle cx="64" cy="72" r="2.6"/></g>
+      </svg>
+      <div>
+        <span class="code" id="emocaoCode">FACE · EMOÇÃO</span>
+        <h3>Emoção facial</h3>
+        <p>Não precisa fazer gesto nenhum: a caixa branca acompanha o seu rosto e o rótulo acima dela mostra o que a expressão parece ser — <b>feliz</b> quando você sorri, <b>surpreso</b> com a boca bem aberta, <b>sério</b> de sobrancelha franzida e <b>neutro</b> no resto do tempo, sempre com o percentual de confiança, igual à demo 3 do vídeo.</p>
+        <p class="nota">É uma estimativa divertida feita no seu navegador a partir dos pontos do rosto (boca e sobrancelhas) — não é um diagnóstico, e nenhum frame sai do aparelho. Se pesar no seu celular, desligue no botão “Emoção facial” logo acima dos cartões.</p>
+      </div>
+    </article>
   </section>
 
   <div class="tips">
     <span><i>01</i> Punho fechado ele lê <b style="font-family:var(--mono);font-size:12px;color:var(--muted)">FIST</b> e não solta nada — os confetes só vêm quando o polegar sobe de verdade.</span>
-    <span><i>02</i> O vídeo é espelhado, igual preview de webcam: mexeu pra direita, o HUD vai pra direita.</span>
+    <span><i>02</i> O vídeo é espelhado, igual preview de webcam: mexeu pra direita, o HUD e a caixa do rosto vão pra direita.</span>
+    <span><i>03</i> A emoção lê melhor de frente pra câmera, com luz no rosto e sem a mão tapando a boca.</span>
   </div>
 
   <footer>
-    BASE · MediaPipe Hands (21 landmarks) + canvas 2D · referência: <a href="https://www.youtube.com/shorts/3XtIIPREjOc" target="_blank" rel="noopener">Shorts de visão computacional</a>, demo 2<br>
-    Pra expandir: novos gestos entram em <span style="color:var(--cyan)">reconhecerGesto()</span>, novos efeitos em <span style="color:var(--cyan)">EFEITOS</span> — o código está comentado nesses pontos.
+    BASE · MediaPipe Hands (21 landmarks) + FaceMesh (468 landmarks), alternando os frames · canvas 2D · referência: <a href="https://www.youtube.com/shorts/3XtIIPREjOc" target="_blank" rel="noopener">Shorts de visão computacional</a>, demos 2 e 3<br>
+    Pra expandir: novos gestos entram em <span style="color:var(--cyan)">reconhecerGesto()</span>, novos efeitos em <span style="color:var(--cyan)">EFEITOS</span> e novas emoções (ou o ajuste dos limiares) em <span style="color:var(--cyan)">reconhecerEmocao()</span> — o código está comentado nesses pontos.
   </footer>
 </div>
 
 <!-- MediaPipe Hands: modelo de rastreamento de mão rodando no navegador (WASM/WebGL).
      O locateFile mais abaixo aponta os arquivos do modelo pro mesmo CDN. -->
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+<!-- MediaPipe FaceMesh: os 468 pontos do rosto, também rodando no navegador.
+     É dele que saem a caixa branca e a estimativa de emoção (demo 3). -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -401,6 +443,18 @@ const estado = {
   stream: null,
   hands: null,
   processando: false,
+  // Emoção facial (demo 3)
+  emocaoLigada: true,      // começa ligada; o botão embaixo do palco desliga
+  faceMesh: null,
+  faceMeshPronto: false,   // só depois do primeiro frame (é ele que baixa os pesos)
+  rostoPresente: false,
+  caixa: null,             // caixa do rosto já suavizada (a que é desenhada)
+  caixaAlvo: null,         // caixa crua mais recente, em 0-1
+  rostoAlfa: 0,            // fade da caixa ao entrar/sair o rosto
+  emocao: "neutro",
+  emocaoConf: 0,           // percentual suavizado (o do rótulo)
+  emocaoConfAlvo: 0,
+  previaRosto: null,       // rosto sintético da prévia, quando ela está rodando
 };
 
 /* ---------------------------------------------------------------------
@@ -537,6 +591,196 @@ function confirmarGesto(leitura){
   }
 }
 
+
+/* =====================================================================
+   EMOÇÃO FACIAL (demo 3 do vídeo)
+   ---------------------------------------------------------------------
+   O FaceMesh entrega 468 pontos do rosto; a emoção aqui é uma
+   ESTIMATIVA por regras em cima de poucos deles — boca e
+   sobrancelhas —, não um classificador treinado nem um diagnóstico.
+   É o mesmo espírito do vídeo ("happy (74%)"), em português e
+   rodando inteiro no navegador.
+
+   Os índices que importam (mapa oficial do FaceMesh):
+     10 topo da testa · 152 queixo · 234/454 laterais do rosto
+     61/291 cantos da boca · 13 lábio de cima (dentro) · 14 lábio de baixo
+     159/386 topo dos olhos · 105/334 meio das sobrancelhas
+     107/336 pontas internas das sobrancelhas
+
+   Como nos gestos, tudo é medido em relação ao próprio rosto
+   (largura e altura dele), então chegar perto ou longe da câmera
+   não muda a leitura. Pra ajustar a sensibilidade, mexa nos números
+   dos limiares aqui embaixo — cada um está comentado com o que ele
+   significa. Emoção nova (ex.: "piscando") entra do mesmo jeito:
+   uma medida nova, uma regra na ordem de prioridade e uma cor em
+   CORES_EMOCAO.
+   ===================================================================== */
+// [emocao-inicio]  (marcas pra testar esta lógica fora da página)
+const limitar01 = v => Math.max(0, Math.min(1, v));
+/* Transforma uma medida em nota de 0 a 1: 0 no primeiro número, 1 no
+   segundo, proporcional no meio. Funciona também invertido. */
+const nota = (v, zero, um) => limitar01((v - zero) / (um - zero));
+
+function reconhecerEmocao(p, aspecto){
+  // Os landmarks vêm em 0-1 nos dois eixos, mas o vídeo é 16:9: sem
+  // corrigir, uma distância vertical pareceria ~1,8x maior que a
+  // mesma distância na horizontal, e os limiares virariam bagunça.
+  const q = i => ({ x: p[i].x * aspecto, y: p[i].y });
+  const larguraRosto = dist(q(234), q(454)) || 0.001;
+  const alturaRosto  = dist(q(10), q(152)) || 0.001;
+
+  // --- As quatro medidas -------------------------------------------
+  // Boca alargada: cantos afastados em relação à largura do rosto.
+  // Repouso fica perto de 0,40; um sorrisão passa de 0,52.
+  const bocaLarga = dist(q(61), q(291)) / larguraRosto;
+  // Cantos levantados: o quanto os cantos sobem acima do meio da boca
+  // (y menor = mais alto). Em repouso fica ~0 ou negativo; sorrindo,
+  // os cantos sobem e isto vira 0,04-0,07 da altura do rosto.
+  const meioDaBoca = (q(13).y + q(14).y) / 2;
+  const cantos = (q(61).y + q(291).y) / 2;
+  const cantosAltos = (meioDaBoca - cantos) / alturaRosto;
+  // Boca aberta: a folga entre os lábios por dentro. Fechada ~0,02,
+  // falando ~0,06, "uau" de verdade passa de 0,13.
+  const bocaAberta = dist(q(13), q(14)) / larguraRosto;
+  // Sobrancelhas: a folga até os olhos (franzir abaixa; susto levanta)
+  // e o quanto as pontas internas se juntam no meio da testa.
+  const folgaSobrancelha = (((q(159).y - q(105).y) + (q(386).y - q(334).y)) / 2) / alturaRosto;
+  const sobrancelhasJuntas = dist(q(107), q(336)) / larguraRosto;
+
+  // --- Notas de cada expressão (0 = nada, 1 = escancarado) ---------
+  const sorriso = nota(bocaLarga, 0.435, 0.55) * 0.62
+                + nota(cantosAltos, -0.005, 0.055) * 0.38;
+  const susto = nota(bocaAberta, 0.09, 0.22) * 0.82
+              + nota(folgaSobrancelha, 0.06, 0.105) * 0.18;
+  const franzido = nota(folgaSobrancelha, 0.06, 0.03) * 0.55
+                 + nota(sobrancelhasJuntas, 0.175, 0.125) * 0.45;
+
+  // --- A decisão, da mais específica pra mais genérica --------------
+  // SURPRESO vem primeiro, mas exige a boca bem aberta de verdade e
+  // os cantos não muito levantados — senão um sorrisão de boca aberta
+  // (gargalhada) cairia aqui em vez de cair em feliz.
+  if (bocaAberta >= 0.115 && cantosAltos < 0.035)
+    return { emocao: "surpreso", confianca: Math.min(98, 66 + susto * 33) };
+
+  // FELIZ: a nota do sorriso já junta alargamento e cantos altos,
+  // então falar (boca mexe, cantos não sobem) dificilmente passa.
+  // Baixe o 0.38 se o seu sorriso tímido não estiver pegando.
+  if (sorriso >= 0.38)
+    return { emocao: "feliz", confianca: Math.min(98, 64 + sorriso * 35) };
+
+  // SÉRIO é o mais fácil de confundir, então ele é conservador de
+  // propósito: sobrancelha abaixada E junta, boca fechada e sem
+  // sinal de sorriso. Prefere perder um franzido leve a chamar o
+  // seu rosto de repouso de sério o tempo todo.
+  if (franzido >= 0.55 && bocaAberta < 0.07 && sorriso < 0.3)
+    return { emocao: "sério", confianca: Math.min(92, 62 + franzido * 29) };
+
+  // NEUTRO: sobrou o resto. A confiança cai conforme alguma
+  // expressão chega perto do limiar, que é bem o "74% oscilando"
+  // do vídeo — o número se mexe porque a medida se mexe.
+  const quase = Math.max(sorriso, franzido, nota(bocaAberta, 0.03, 0.115));
+  return { emocao: "neutro", confianca: Math.max(66, 89 - quase * 20) };
+}
+// [emocao-fim]
+
+/* Histerese, igual à dos gestos: a emoção nova precisa se repetir em
+   alguns resultados seguidos do rosto pra valer. Como o rosto é lido
+   em metade dos frames (a outra metade é da mão), 3 resultados são
+   um piscar de olhos — tempo bastante pra não trocar o rótulo a cada
+   tremida do modelo, curto o bastante pra acompanhar a sua cara. */
+let emocaoCandidata = "neutro", emocaoSequencia = 0;
+function confirmarEmocao(leitura){
+  if (leitura.emocao === emocaoCandidata) emocaoSequencia++;
+  else { emocaoCandidata = leitura.emocao; emocaoSequencia = 1; }
+  if (emocaoSequencia >= 3 || leitura.emocao === estado.emocao){
+    estado.emocao = leitura.emocao;
+    estado.emocaoConfAlvo = leitura.confianca;
+  }
+}
+
+/* A caixa branca: os extremos de todos os pontos do rosto, com uma
+   folga em volta pra ela respirar, como na demo 3. */
+function caixaDoRosto(pontos){
+  let x1 = 1, y1 = 1, x2 = 0, y2 = 0;
+  for (const p of pontos){
+    if (!p) continue;                       // a prévia manda só os pontos que usa
+    if (p.x < x1) x1 = p.x; if (p.x > x2) x2 = p.x;
+    if (p.y < y1) y1 = p.y; if (p.y > y2) y2 = p.y;
+  }
+  const folgaX = (x2 - x1) * 0.09, folgaY = (y2 - y1) * 0.06;
+  return { x1: x1 - folgaX, y1: y1 - folgaY, x2: x2 + folgaX, y2: y2 + folgaY };
+}
+
+const CORES_EMOCAO = { feliz: "#34d399", surpreso: "#ffd21f", "sério": "#ff7a1a", neutro: "#67e8f9" };
+function retanguloArredondado(x, y, l, a, r){
+  r = Math.min(r, l / 2, a / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + l - r, y); ctx.arcTo(x + l, y, x + l, y + r, r);
+  ctx.lineTo(x + l, y + a - r); ctx.arcTo(x + l, y + a, x + l - r, y + a, r);
+  ctx.lineTo(x + r, y + a); ctx.arcTo(x, y + a, x, y + a - r, r);
+  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+/* O desenho da demo 3: caixa branca de cantos arredondados abraçando
+   o rosto e o rótulo "feliz (86%)" logo acima dela, numa plaquinha
+   escura pra ler bem sobre qualquer fundo. A câmera e a prévia usam
+   exatamente esta função. */
+function desenharCaixaEmocao(){
+  if (!estado.caixa || estado.rostoAlfa < 0.02) return;
+  const a = projetar({ x: estado.caixa.x1, y: estado.caixa.y1 });
+  const b = projetar({ x: estado.caixa.x2, y: estado.caixa.y2 });
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+  const l = Math.abs(b.x - a.x), alt = Math.abs(b.y - a.y);
+  const cor = CORES_EMOCAO[estado.emocao] || "#67e8f9";
+
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, estado.rostoAlfa);
+
+  ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 8;
+  ctx.strokeStyle = "rgba(255,255,255,.96)"; ctx.lineWidth = 2.6;
+  retanguloArredondado(x, y, l, alt, Math.min(16, l * 0.09));
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // Fio interno discreto na cor da emoção: a caixa continua branca,
+  // mas dá pra ver a troca de expressão pelo canto do olho.
+  ctx.strokeStyle = cor; ctx.globalAlpha = Math.min(1, estado.rostoAlfa) * 0.55;
+  ctx.lineWidth = 1.2;
+  retanguloArredondado(x + 4, y + 4, l - 8, alt - 8, Math.min(12, l * 0.07));
+  ctx.stroke();
+  ctx.globalAlpha = Math.min(1, estado.rostoAlfa);
+
+  const texto = estado.emocao + " (" + Math.round(estado.emocaoConf) + "%)";
+  const fonte = Math.max(13, Math.min(19, l * 0.095));
+  ctx.font = '700 ' + fonte + 'px "JetBrains Mono", monospace';
+  const larguraRotulo = ctx.measureText(texto).width + fonte * 1.9;
+  const alturaRotulo = fonte * 1.75;
+  // Acima da caixa, alinhado à esquerda dela — mas nunca pra fora da
+  // tela: encostou no topo, o rótulo desce pra dentro da caixa.
+  let rx = Math.max(6, Math.min(x, L - larguraRotulo - 6));
+  let ry = y - alturaRotulo - 7;
+  if (ry < 44) ry = y + 7;   // 44 = a faixa dos indicadores do topo do palco
+  ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 10;
+  ctx.fillStyle = "rgba(3,8,12,.82)";
+  retanguloArredondado(rx, ry, larguraRotulo, alturaRotulo, 7);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = cor;
+  ctx.shadowColor = cor; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.arc(rx + fonte * 0.85, ry + alturaRotulo / 2, fonte * 0.24, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ffffff";
+  ctx.textBaseline = "middle";
+  ctx.fillText(texto, rx + fonte * 1.45, ry + alturaRotulo / 2 + 1);
+  ctx.textBaseline = "alphabetic";
+  ctx.restore();
+}
+
 /* =====================================================================
    EFEITOS AR
    Cada efeito recebe (mao, t, alfa): os pontos já em pixels, o tempo
@@ -642,7 +886,7 @@ const EFEITOS = {
     // Número branco grande ao lado (confiança real do gesto).
     // Se a mão estiver colada na borda direita, o número troca de lado.
     const numero = String(Math.round(estado.confianca));
-    const fonte = Math.max(34, Math.min(r * 0.62, 84));
+    const fonte = Math.max(22, Math.min(r * 0.62, 84));
     ctx.font = `800 ${fonte}px Archivo, system-ui, sans-serif`;
     const larguraNum = ctx.measureText(numero).width;
     let nx = c.x + r * 1.16;
@@ -1000,12 +1244,31 @@ function desenhar(agora){
     estado.opacidade[nome] += (alvo - estado.opacidade[nome]) * 0.14;
   }
 
+  // A caixa do rosto anda atrás do alvo do mesmo jeito que a mão:
+  // o FaceMesh lê metade dos frames, mas quem desenha é a tela
+  // inteira, então a caixa desliza em vez de pular de leitura em leitura.
+  if (estado.caixaAlvo){
+    if (!estado.caixa) estado.caixa = { ...estado.caixaAlvo };
+    else for (const k of ["x1","y1","x2","y2"])
+      estado.caixa[k] += (estado.caixaAlvo[k] - estado.caixa[k]) * 0.28;
+  }
+  const alfaRostoAlvo = (estado.rostoPresente && estado.emocaoLigada) ? 1 : 0;
+  estado.rostoAlfa += (alfaRostoAlvo - estado.rostoAlfa) * 0.12;
+  estado.emocaoConf += (estado.emocaoConfAlvo - estado.emocaoConf) * 0.07;
+
   const mao = (estado.pontos && estado.maoPresente) ? estado.pontos.map(projetar) : null;
   emitirParticulas(mao, t, dt);
 
   // Camada de fundo: os confetes caem atrás de você, então entram antes
   // de qualquer efeito, do esqueleto e (por serem canvas) dos textos
   desenharConfetes(dt, t);
+
+  // Depois o rosto: na prévia, o rosto estilizado; nos dois modos, a
+  // caixa branca com o rótulo. A mão vem por cima, porque é ela que
+  // você está mexendo na frente de tudo.
+  if (estado.modo === "previa" && estado.emocaoLigada && estado.previaRosto)
+    desenharRostoPrevia(t);
+  desenharCaixaEmocao();
 
   if (mao){
     for (const [nome, alfa] of Object.entries(estado.opacidade))
@@ -1033,17 +1296,28 @@ setInterval(() => {
   $("cardPinch").classList.toggle("active", estado.maoPresente && estado.gesto === "PINCH");
   $("cardThumb").classList.toggle("active", estado.maoPresente && estado.gesto === "THUMB_UP");
   $("cardIndex").classList.toggle("active", estado.maoPresente && estado.gesto === "INDEX_UP");
+  const rostoNaTela = estado.rostoPresente && estado.emocaoLigada && estado.modo !== "parado";
+  $("cardEmocao").classList.toggle("active", rostoNaTela);
+  $("emocaoCode").textContent = rostoNaTela
+    ? "FACE · " + estado.emocao.toUpperCase() + " " + Math.round(estado.emocaoConf) + "%"
+    : "FACE · EMOÇÃO";
 }, 160);
 
 /* =====================================================================
    CÂMERA + MEDIAPIPE
    ===================================================================== */
-let carimbos = [];   // horários dos últimos resultados, pro FPS real
-function aoReceberResultado(res){
+let carimbos = [];   // horários dos últimos frames processados, pro FPS real
+/* Os dois modelos contam aqui: cada resultado — da mão ou do rosto —
+   é um frame da câmera que foi processado de verdade, então o FPS da
+   tela continua sendo o ritmo real, mesmo com a alternância. */
+function contarFrame(){
   const agora = performance.now();
   carimbos.push(agora);
   carimbos = carimbos.filter(x => agora - x < 1000);
   estado.fps = carimbos.length;
+}
+function aoReceberResultado(res){
+  contarFrame();
 
   const mao = res.multiHandLandmarks && res.multiHandLandmarks[0];
   if (mao){
@@ -1055,6 +1329,55 @@ function aoReceberResultado(res){
     estado.gesto = "NONE"; candidato = "NONE"; sequencia = 0;
     estado.pontos = null; estado.alvo = null;   // evita a mão "voar" ao voltar
   }
+}
+
+function aoReceberRosto(res){
+  contarFrame();
+  const rosto = res.multiFaceLandmarks && res.multiFaceLandmarks[0];
+  if (rosto && estado.emocaoLigada){
+    estado.rostoPresente = true;
+    estado.caixaAlvo = caixaDoRosto(rosto);
+    const aspecto = (video.videoWidth && video.videoHeight)
+      ? video.videoWidth / video.videoHeight : 16 / 9;
+    confirmarEmocao(reconhecerEmocao(rosto, aspecto));
+  } else {
+    // Sem rosto: a caixa apaga no fade e os gestos nem percebem.
+    estado.rostoPresente = false;
+  }
+}
+
+async function prepararRosto(){
+  if (estado.faceMeshPronto) return estado.faceMesh;
+  if (typeof FaceMesh === "undefined")
+    throw new Error("rosto-nao-carregou");
+  if (!estado.faceMesh){
+    const faceMesh = new FaceMesh({
+      locateFile: arquivo => "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/" + arquivo,
+    });
+    faceMesh.setOptions({
+      maxNumFaces: 1,
+      refineLandmarks: false,   // íris não faz falta aqui; sem ela é mais leve
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5,
+    });
+    faceMesh.onResults(aoReceberRosto);
+    estado.faceMesh = faceMesh;
+  }
+  // Primeiro frame de aquecimento, igual ao da mão: baixa os pesos.
+  await estado.faceMesh.send({ image: video });
+  estado.faceMeshPronto = true;
+  return estado.faceMesh;
+}
+
+/* Se o modelo do rosto não vier (rede, bloqueador), a câmera e os
+   gestos continuam: só a emoção sai de cena, com o botão dizendo isso. */
+function emocaoIndisponivel(){
+  estado.emocaoLigada = false;
+  estado.rostoPresente = false;
+  const btn = $("btnEmocao");
+  btn.disabled = true;
+  btn.setAttribute("aria-pressed", "false");
+  $("btnEmocaoTexto").textContent = "Emoção facial: indisponível";
 }
 
 async function prepararModelo(){
@@ -1076,13 +1399,25 @@ async function prepararModelo(){
   return hands;
 }
 
-/* Manda frames pro modelo um de cada vez: só envia o próximo quando o
-   anterior termina, então nunca acumula fila nem trava a página. */
+/* Manda frames pros modelos um de cada vez: só envia o próximo quando
+   o anterior termina, então nunca acumula fila nem trava a página.
+
+   Mão e rosto se revezam, um frame pra cada. Rodar os dois no mesmo
+   frame dobraria o custo e o celular sentiria; revezando, cada modelo
+   lê metade do ritmo, mas o desenho suaviza por cima da última leitura
+   conhecida, então nem o HUD nem a caixa do rosto ficam aos pulos.
+   Com a emoção desligada no botão, todos os frames voltam pra mão. */
+let vezDoRosto = false;
 async function bombearFrames(){
   if (estado.modo !== "camera" || estado.processando) return;
   if (video.readyState >= 2){
     estado.processando = true;
-    try { await estado.hands.send({ image: video }); }
+    let paraRosto = false;
+    if (estado.emocaoLigada && estado.faceMeshPronto){
+      paraRosto = vezDoRosto;
+      vezDoRosto = !vezDoRosto;
+    }
+    try { await (paraRosto ? estado.faceMesh : estado.hands).send({ image: video }); }
     catch (e) { /* frame perdido na troca de câmera: segue o baile */ }
     estado.processando = false;
   }
@@ -1125,10 +1460,16 @@ async function ligarCamera(){
     // Primeiro frame de aquecimento: é ele que baixa os pesos do modelo.
     await estado.hands.send({ image: video });
 
+    if (estado.emocaoLigada && !estado.faceMeshPronto){
+      $("loadText").textContent = "> carregando modelo de rosto (FaceMesh)…";
+      try { await prepararRosto(); }
+      catch (e) { emocaoIndisponivel(); }   // sem rosto, mas com gestos
+    }
+
     estado.modo = "camera";
     carimbos = [];
     marcarLigado("CAM 01", "Câmera ligada · rastreando");
-    $("underHint").textContent = "// palma = HUD · pinça = círculo amarelo · joinha = confetes · indicador pra cima = foguinho";
+    $("underHint").textContent = "// palma = HUD · pinça = amarelo · joinha = confetes · indicador = foguinho · sorria pra caixa do rosto";
     bombearFrames();
   } catch (erro) {
     pararTudo(false);
@@ -1176,6 +1517,9 @@ function pararTudo(voltarInicio = true){
   estado.pontos = null; estado.alvo = null; estado.fps = 0;
   for (const nome of Object.keys(estado.opacidade)) estado.opacidade[nome] = 0;
   confetes = []; chamas = [];
+  estado.rostoPresente = false; estado.caixa = null; estado.caixaAlvo = null;
+  estado.rostoAlfa = 0; estado.previaRosto = null; vezDoRosto = false;
+  emocaoCandidata = "neutro"; emocaoSequencia = 0;
   sobraConfete = 0; sobraChama = 0; gestoNoQuadroAnterior = "NONE";
   if (estado.stream){ estado.stream.getTracks().forEach(t => t.stop()); estado.stream = null; }
   video.srcObject = null;
@@ -1248,14 +1592,21 @@ function atualizarPrevia(t){
   const para = POSES_PREVIA[(indice + 1) % POSES_PREVIA.length];
 
   // Passeio da mão + uma leve inclinação, pra parecer mão de verdade.
-  const cx = 0.5 + Math.sin(s * 0.55) * 0.20;
+  // Com o rosto em cena, a mão trabalha do lado direito da tela
+  // (x menor aqui, porque a projeção espelha) e deixa a caixa em paz.
+  const cx = estado.emocaoLigada
+    ? 0.26 + Math.sin(s * 0.55) * 0.055
+    : 0.5 + Math.sin(s * 0.55) * 0.20;
   const recuo = RECUO_PREVIA[indice] +
     (RECUO_PREVIA[(indice + 1) % POSES_PREVIA.length] - RECUO_PREVIA[indice]) * mistura;
   const cy = 0.56 + Math.sin(s * 0.83 + 1.2) * 0.05 + recuo;
   const rot = Math.sin(s * 0.7) * 0.16, cos = Math.cos(rot), sen = Math.sin(rot);
   estado.alvo = de.map(([ax,ay], i) => {
     const [bx,by] = para[i];
-    const x = ax + (bx - ax) * mistura, y = ay + (by - ay) * mistura;
+    // Com o rosto em cena a mão encolhe um pouco, senão o número do
+    // HUD invade a caixa da emoção.
+    const escala = estado.emocaoLigada ? 0.8 : 1;
+    const x = (ax + (bx - ax) * mistura) * escala, y = (ay + (by - ay) * mistura) * escala;
     return { x: cx + x * cos - y * sen, y: cy + (x * sen + y * cos) * 1.55 };
   });
   estado.maoPresente = true;
@@ -1266,18 +1617,204 @@ function atualizarPrevia(t){
     ? estado.gesto : leitura.gesto;
   if (leitura.confianca) estado.confiancaAlvo = leitura.confianca + Math.sin(s * 7) * 1.6;
 
+  if (estado.emocaoLigada) atualizarRostoPrevia(s);
+  else { estado.rostoPresente = false; estado.previaRosto = null; }
+
   const agora = performance.now();
   previaFrames.push(agora);
   previaFrames = previaFrames.filter(x => agora - x < 1000);
   estado.fps = previaFrames.length;
 }
+
+/* --- O rosto da prévia ---------------------------------------------
+   Em vez de desenhar um rótulo fingido, a prévia monta os mesmos
+   landmarks que o FaceMesh entregaria (cantos da boca, lábios,
+   sobrancelhas…) e passa eles pelo reconhecerEmocao() de verdade.
+   Se um limiar estiver errado, o rótulo da prévia sai errado também —
+   que é exatamente pra isso que a prévia serve.
+
+   Cada expressão é só um punhado de medidas em volta do centro do
+   rosto; a troca entre elas interpola os números, então a cara
+   "derrete" de uma pra outra em vez de trocar de máscara. */
+const EXPRESSOES_PREVIA = [
+  // bocaMeia/canto/labios = boca · sobrancelha/interna/inclinacao = testa · olho = abertura do olho
+  { bocaMeia:.053, canto:.120, labioCima:.140, labioBaixo:.166, sobrancelha:-.098, interna:.019, inclinacao:0,     olho:.013 }, // feliz
+  { bocaMeia:.033, canto:.150, labioCima:.112, labioBaixo:.188, sobrancelha:-.125, interna:.020, inclinacao:-.004, olho:.020 }, // surpreso
+  { bocaMeia:.040, canto:.148, labioCima:.141, labioBaixo:.150, sobrancelha:-.095, interna:.018, inclinacao:0,     olho:.015 }, // neutro
+  { bocaMeia:.037, canto:.150, labioCima:.144, labioBaixo:.151, sobrancelha:-.075, interna:.010, inclinacao:.015,  olho:.011 }, // sério
+];
+function atualizarRostoPrevia(s){
+  // Cada expressão segura 2,9s e leva 0,7s pra virar a próxima —
+  // um ritmo de propósito desencontrado do ciclo da mão.
+  const SEGURAR = 2.9, TROCAR = 0.7, PASSO = SEGURAR + TROCAR;
+  const ciclo = s % (PASSO * EXPRESSOES_PREVIA.length);
+  const indice = Math.floor(ciclo / PASSO);
+  const dentro = ciclo % PASSO;
+  let mistura = dentro < SEGURAR ? 0 : (dentro - SEGURAR) / TROCAR;
+  mistura = mistura * mistura * (3 - 2 * mistura);
+  const de = EXPRESSOES_PREVIA[indice];
+  const para = EXPRESSOES_PREVIA[(indice + 1) % EXPRESSOES_PREVIA.length];
+  const e = {};
+  for (const k of Object.keys(de)) e[k] = de[k] + (para[k] - de[k]) * mistura;
+
+  // A cabeça balança um tiquinho, pra caixa mostrar que acompanha.
+  const cx = 0.755 + Math.sin(s * 0.6) * 0.012;
+  const cy = 0.48 + Math.sin(s * 0.9 + 0.7) * 0.014;
+  const olhoY = -0.05;
+  const pontos = [];
+  const por = (i, dx, dy) => { pontos[i] = { x: cx + dx, y: cy + dy }; };
+  por(10, 0, -0.23); por(152, 0, 0.23);            // testa e queixo
+  por(234, -0.10, 0.02); por(454, 0.10, 0.02);     // laterais
+  por(61, -e.bocaMeia, e.canto); por(291, e.bocaMeia, e.canto);
+  por(13, 0, e.labioCima); por(14, 0, e.labioBaixo);
+  por(0, 0, e.labioCima - 0.009); por(17, 0, e.labioBaixo + 0.009);
+  // olhos (topo, base e cantos de cada um)
+  por(159, -0.045, olhoY - e.olho); por(145, -0.045, olhoY + e.olho);
+  por(33, -0.070, olhoY); por(133, -0.020, olhoY);
+  por(386, 0.045, olhoY - e.olho); por(374, 0.045, olhoY + e.olho);
+  por(263, 0.070, olhoY); por(362, 0.020, olhoY);
+  // sobrancelhas: ponta de fora, meio e ponta interna. No sério a
+  // interna desce e chega pro meio — o franzido clássico.
+  por(70, -0.072, e.sobrancelha + 0.008 - e.inclinacao * 0.4);
+  por(105, -0.045, e.sobrancelha);
+  por(107, -e.interna, e.sobrancelha + e.inclinacao);
+  por(300, 0.072, e.sobrancelha + 0.008 - e.inclinacao * 0.4);
+  por(334, 0.045, e.sobrancelha);
+  por(336, e.interna, e.sobrancelha + e.inclinacao);
+  por(168, 0, -0.045); por(1, 0, 0.055);           // nariz: raiz e ponta
+  por(98, -0.018, 0.075); por(327, 0.018, 0.075);  // narinas
+  por(116, -0.085, 0.09); por(345, 0.085, 0.09);   // bochechas (só pro desenho)
+  por(58, -0.075, 0.175); por(288, 0.075, 0.175);  // mandíbula
+
+  estado.previaRosto = { pontos, cx, cy };
+  estado.rostoPresente = true;
+  estado.caixaAlvo = caixaDoRosto(pontos);
+  confirmarEmocao(reconhecerEmocao(pontos, 16 / 9));
+}
+
+/* O rosto estilizado da prévia: uma malha de visão computacional, não
+   uma foto — oval escuro, fios ligando os pontos e as feições por
+   cima. Tudo sai dos mesmos landmarks que o reconhecedor acabou de
+   ler, então o que você vê é o que ele mediu. */
+function desenharRostoPrevia(t){
+  const { pontos, cx, cy } = estado.previaRosto;
+  const P = i => projetar(pontos[i]);
+  const centro = projetar({ x: cx, y: cy });
+  const rx = dist(P(234), P(454)) / 2;
+  const ry = dist(P(10), P(152)) / 2;
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0.25, Math.min(1, estado.rostoAlfa));
+
+  // A cabeça
+  const pele = ctx.createRadialGradient(centro.x - rx * .3, centro.y - ry * .35, rx * .2,
+                                        centro.x, centro.y, ry * 1.15);
+  pele.addColorStop(0, "#16242f"); pele.addColorStop(1, "#070d13");
+  ctx.fillStyle = pele;
+  ctx.beginPath(); ctx.ellipse(centro.x, centro.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(34,211,238,.5)"; ctx.lineWidth = 1.6; ctx.stroke();
+
+  // A malha: fios fracos entre os pontos, no clima do FaceMesh
+  ctx.strokeStyle = "rgba(34,211,238,.22)"; ctx.lineWidth = 1;
+  const fios = [[10,70],[10,300],[10,168],[70,234],[300,454],[234,116],[454,345],
+    [116,58],[345,288],[58,152],[288,152],[168,107],[168,336],[107,133],[336,362],
+    [133,98],[362,327],[98,61],[327,291],[116,61],[345,291],[61,58],[291,288],
+    [234,33],[454,263],[1,0]];
+  ctx.beginPath();
+  for (const [a,b] of fios){ const pa = P(a), pb = P(b); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); }
+  ctx.stroke();
+  ctx.fillStyle = "rgba(103,232,249,.8)";
+  for (const i of [10,152,234,454,116,345,58,288,168,1,98,327]){
+    const p = P(i);
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Olhos: branco, íris ciano e brilho
+  for (const [topo, base, fora, dentro] of [[159,145,33,133],[386,374,263,362]]){
+    const c = { x: (P(fora).x + P(dentro).x) / 2, y: (P(topo).y + P(base).y) / 2 };
+    const l = Math.abs(P(dentro).x - P(fora).x) / 2;
+    const a = Math.max(2.5, Math.abs(P(base).y - P(topo).y) / 2);
+    ctx.fillStyle = "#eef6fa";
+    ctx.beginPath(); ctx.ellipse(c.x, c.y, l, a, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0e7490";
+    ctx.beginPath(); ctx.arc(c.x, c.y, Math.min(a * .95, l * .42), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#04121a";
+    ctx.beginPath(); ctx.arc(c.x, c.y, Math.min(a * .5, l * .22), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.95)";
+    ctx.beginPath(); ctx.arc(c.x + l * .12, c.y - a * .3, Math.max(1.2, a * .18), 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Sobrancelhas
+  ctx.strokeStyle = "rgba(232,242,247,.95)";
+  ctx.lineWidth = Math.max(2.4, rx * .045); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const ids of [[70,105,107],[336,334,300]]){
+    ctx.beginPath();
+    ids.forEach((i, n) => { const p = P(i); n ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); });
+    ctx.stroke();
+  }
+
+  // Nariz
+  ctx.strokeStyle = "rgba(190,220,235,.75)"; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(P(168).x, P(168).y + ry * .06);
+  ctx.lineTo(P(1).x, P(1).y);
+  ctx.quadraticCurveTo(P(98).x, P(98).y + ry * .02, P(98).x, P(98).y);
+  ctx.moveTo(P(1).x, P(1).y);
+  ctx.quadraticCurveTo(P(327).x, P(327).y + ry * .02, P(327).x, P(327).y);
+  ctx.stroke();
+
+  /* A boca, numa forma só pras quatro expressões: a curva de cima
+     passa pelo lábio de cima e a de baixo pelo de baixo. Sorriso
+     vira lua crescente, susto vira "O", repouso vira um fio — sem
+     nenhum if, só a geometria dos pontos. */
+  const c1 = P(61), c2 = P(291), sup = P(13), inf = P(14);
+  const meioX = (c1.x + c2.x) / 2, cantosY = (c1.y + c2.y) / 2;
+  ctx.beginPath();
+  ctx.moveTo(c1.x, c1.y);
+  ctx.quadraticCurveTo(meioX, sup.y * 2 - cantosY, c2.x, c2.y);
+  ctx.quadraticCurveTo(meioX, inf.y * 2 - cantosY, c1.x, c1.y);
+  ctx.closePath();
+  ctx.fillStyle = "#3d1620"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,150,165,.95)"; ctx.lineWidth = 2.2; ctx.stroke();
+  // Os cantos em vermelho, igual aos pontos da mão: é dali que o
+  // reconhecedor tira o sorriso, então eles merecem o destaque.
+  ctx.shadowColor = "rgba(255,43,43,.9)"; ctx.shadowBlur = 7;
+  ctx.fillStyle = "#ff2b2b";
+  for (const p of [c1, c2]){
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
 function ligarPrevia(){
   pararTudo(false);
   estado.modo = "previa";
   previaInicio = 0; previaFrames = [];
-  marcarLigado("PRÉVIA", "Prévia sem câmera · mão sintética");
-  $("underHint").textContent = "// prévia: a mão alterna palma, pinça, joinha e indicador sozinha, pelo mesmo código da câmera";
+  marcarLigado("PRÉVIA", "Prévia sem câmera");
+  $("underHint").textContent = "// prévia: a mão alterna os quatro gestos e o rosto passa pelas emoções, pelo mesmo código da câmera";
 }
+
+/* O interruptor da emoção: desligar devolve todos os frames pra mão,
+   que é o alívio certo se o aparelho estiver suando. Ligar de novo no
+   meio da câmera carrega o FaceMesh na hora, se ele ainda não veio. */
+let carregandoRosto = false;
+$("btnEmocao").addEventListener("click", async () => {
+  estado.emocaoLigada = !estado.emocaoLigada;
+  $("btnEmocao").setAttribute("aria-pressed", String(estado.emocaoLigada));
+  $("btnEmocaoTexto").textContent =
+    "Emoção facial: " + (estado.emocaoLigada ? "ligada" : "desligada");
+  if (!estado.emocaoLigada){ estado.rostoPresente = false; return; }
+  if (estado.modo === "camera" && !estado.faceMeshPronto && !carregandoRosto){
+    carregandoRosto = true;
+    $("btnEmocaoTexto").textContent = "Emoção facial: carregando…";
+    try {
+      await prepararRosto();
+      $("btnEmocaoTexto").textContent = "Emoção facial: ligada";
+    } catch (e) { emocaoIndisponivel(); }
+    carregandoRosto = false;
+  }
+});
 
 /* Botões */
 $("btnStart").addEventListener("click", ligarCamera);

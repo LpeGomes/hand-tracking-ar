@@ -15,12 +15,26 @@ Base de visão computacional no navegador: a câmera reconhece o movimento da m�
 
 O esqueleto da mão é desenhado com pontos vermelhos e linhas brancas sobre o vídeo espelhado. A tela também mostra o gesto atual (`GESTURE: OPEN_PALM / PINCH / THUMB_UP / INDEX_UP / NONE`) e o FPS real.
 
+## Emoção facial
+
+Junto com os gestos, o site lê a expressão do rosto: uma caixa branca de cantos arredondados acompanha a cabeça e o rótulo acima mostra a estimativa com percentual, tipo `feliz (86%)`.
+
+| Expressão | Leitura |
+|---|---|
+| Sorriso | **feliz** |
+| Boca bem aberta | **surpreso** |
+| Sobrancelhas franzidas, boca reta | **sério** |
+| Rosto normal | **neutro** |
+
+É uma estimativa feita no navegador a partir dos pontos do rosto (boca e sobrancelhas), não um diagnóstico. Tem um botão "Emoção facial: ligada/desligada" embaixo do vídeo para desligar se pesar no aparelho.
+
 ## Como funciona
 
 - Tudo em um arquivo só: `index.html` (HTML + CSS + JavaScript).
 - A câmera é acessada com `getUserMedia` e só liga depois que você clica em "Ligar câmera" e autoriza.
 - O rastreamento da mão usa o [MediaPipe Hands](https://developers.google.com/mediapipe/solutions/vision/hand_landmarker) carregado via CDN (jsdelivr), que devolve 21 pontos (landmarks) da mão a cada frame.
-- Os gestos são reconhecidos a partir desses pontos: distância entre polegar e indicador para a pinça, dedos estendidos para a palma aberta.
+- O rosto usa o MediaPipe FaceMesh (também via CDN), alternando os frames com o Hands para não pesar: um frame para cada modelo.
+- Os gestos são reconhecidos a partir dos pontos da mão: distância entre polegar e indicador para a pinça, dedos estendidos para a palma aberta. A emoção vem dos pontos da boca e das sobrancelhas, com regras comentadas na função `reconhecerEmocao()`.
 - Os efeitos são desenhados num `<canvas>` sobre o vídeo.
 - **Privacidade:** o processamento é 100% local, no seu navegador. Nenhuma imagem sai do aparelho.
 - Tem uma prévia sem câmera para ver os efeitos antes de liberar a permissão.
