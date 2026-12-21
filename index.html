@@ -76,6 +76,8 @@
   .r-gesture{bottom:16px;left:40px;font-size:13px}
   .r-gesture b{color:#fff;font-weight:700}
   .r-gesture.pinch{color:var(--yellow);border-color:rgba(255,210,31,.45)}
+  .r-gesture.thumb{color:#ff7eb0;border-color:rgba(255,77,141,.5)}
+  .r-gesture.index{color:#ffb066;border-color:rgba(255,122,26,.55)}
   .r-hand{bottom:16px;right:40px}
   .r-hand .ok{color:var(--green)}
   .rec{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3a4a57;vertical-align:0;margin-right:6px}
@@ -124,10 +126,14 @@
     border-radius:14px;padding:16px 18px;transition:border-color .2s, box-shadow .2s}
   .gcard.active{border-color:var(--cyan-d);box-shadow:0 0 0 1px rgba(34,211,238,.25), 0 10px 30px rgba(0,0,0,.35)}
   .gcard.active.pinchcard{border-color:#8a6d0a;box-shadow:0 0 0 1px rgba(255,210,31,.3), 0 10px 30px rgba(0,0,0,.35)}
+  .gcard.active.thumbcard{border-color:#8a2a4e;box-shadow:0 0 0 1px rgba(255,77,141,.35), 0 10px 30px rgba(0,0,0,.35)}
+  .gcard.active.firecard{border-color:#8a4a12;box-shadow:0 0 0 1px rgba(255,122,26,.4), 0 10px 30px rgba(0,0,0,.35)}
   .gcard svg{flex:none;width:66px;height:66px}
   .gcard h3{margin:0 0 3px;font-size:15.5px;font-weight:800}
   .gcard .code{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--cyan)}
   .gcard.pinchcard .code{color:var(--yellow)}
+  .gcard.thumbcard .code{color:#ff7eb0}
+  .gcard.firecard .code{color:#ff9a3d}
   .gcard p{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
   .tips{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;color:var(--dim);font-size:13px}
   .tips span{display:inline-flex;gap:7px;align-items:baseline}
@@ -172,7 +178,7 @@
   </div>
 
   <h1>Hand-Tracking <span class="ar">AR</span> User Interface</h1>
-  <p class="sub">A base da demo do vídeo: a câmera reconhece a sua mão, desenha o esqueleto dela em tempo real e responde a <b>dois gestos</b> — palma aberta abre o HUD circular, pinça dispara o <b>“Pinch detected”</b>. Nada sai do seu aparelho.</p>
+  <p class="sub">A base da demo do vídeo, agora com <b>quatro gestos</b>: a câmera reconhece a sua mão e desenha o esqueleto dela em tempo real — palma aberta abre o HUD circular, pinça dispara o <b>“Pinch detected”</b>, joinha solta uma chuva de confetes e o indicador pra cima acende um foguinho na ponta do dedo. Nada sai do seu aparelho.</p>
 
   <section class="stage veil-on" id="stage" aria-label="Vídeo da câmera com efeitos de realidade aumentada">
     <div class="gridbg"></div>
@@ -265,10 +271,72 @@
         <p>Encoste a ponta do polegar na do indicador, com os outros dedos levantados: aparece o círculo amarelo/laranja e o “Pinch detected”.</p>
       </div>
     </article>
+    <article class="gcard thumbcard" id="cardThumb">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <g>
+          <rect x="9" y="12" width="9" height="5" rx="1" fill="#ff4d8d" transform="rotate(32 13 14)"/>
+          <rect x="80" y="9" width="9" height="5" rx="1" fill="#ffd21f" transform="rotate(-24 84 11)"/>
+          <rect x="88" y="36" width="5" height="10" rx="1" fill="#22d3ee" transform="rotate(18 90 41)"/>
+          <rect x="6" y="42" width="9" height="5" rx="1" fill="#34d399" transform="rotate(-38 10 44)"/>
+          <rect x="63" y="5" width="5" height="10" rx="1" fill="#ff7a1a" transform="rotate(42 65 10)"/>
+          <rect x="87" y="70" width="9" height="5" rx="1" fill="#a78bfa" transform="rotate(28 91 72)"/>
+          <rect x="7" y="76" width="5" height="10" rx="1" fill="#22d3ee" transform="rotate(-20 9 81)"/>
+          <rect x="46" y="7" width="9" height="5" rx="1" fill="#34d399" transform="rotate(12 50 9)"/>
+          <rect x="16" y="60" width="8" height="5" rx="1" fill="#ffd21f" transform="rotate(55 20 62)"/>
+          <rect x="72" y="88" width="9" height="5" rx="1" fill="#ff4d8d" transform="rotate(-30 76 90)"/>
+          <circle cx="26" cy="8" r="2.6" fill="#a78bfa"/><circle cx="93" cy="56" r="2.6" fill="#ffd21f"/>
+          <circle cx="12" cy="92" r="2.6" fill="#ff7a1a"/>
+        </g>
+        <g stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M48 90 L40 75 L34 58 L32 40 L32 23"/>
+          <path d="M48 90 L42 63 L42 50 L47 56 L48 64"/>
+          <path d="M42 63 L54 61 L55 48 L60 54 L60 63"/>
+          <path d="M54 61 L65 63 L67 51 L71 56 L71 65"/>
+          <path d="M65 63 L75 67 L77 57 L80 61 L79 69 M48 90 L75 67"/>
+        </g>
+        <g fill="#ff2b2b">
+          <circle cx="48" cy="90" r="3.2"/><circle cx="32" cy="23" r="4.2"/><circle cx="32" cy="40" r="2.6"/>
+          <circle cx="34" cy="58" r="2.6"/><circle cx="42" cy="50" r="2.6"/><circle cx="55" cy="48" r="2.6"/>
+          <circle cx="67" cy="51" r="2.6"/><circle cx="77" cy="57" r="2.6"/><circle cx="48" cy="64" r="2.6"/>
+          <circle cx="60" cy="63" r="2.6"/><circle cx="71" cy="65" r="2.6"/>
+        </g>
+      </svg>
+      <div>
+        <span class="code">THUMB_UP</span>
+        <h3>Joinha</h3>
+        <p>Só o polegar pra cima, com os outros dedos fechados: os confetes explodem dos cantos da tela — e enquanto você segurar o joinha, a chuva de papel colorido continua caindo atrás de você.</p>
+      </div>
+    </article>
+    <article class="gcard firecard" id="cardIndex">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <g stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M52 92 L42 79 L36 69 L40 62 L48 64"/>
+          <path d="M52 92 L42 65 L41 52 L41 44 L41 37"/>
+          <path d="M42 65 L54 63 L55 50 L60 56 L60 65"/>
+          <path d="M54 63 L66 65 L68 53 L72 58 L72 67"/>
+          <path d="M66 65 L76 69 L78 59 L81 63 L80 71 M52 92 L76 69"/>
+        </g>
+        <g fill="#ff2b2b">
+          <circle cx="52" cy="92" r="3.2"/><circle cx="41" cy="37" r="3.4"/><circle cx="41" cy="52" r="2.6"/>
+          <circle cx="55" cy="50" r="2.6"/><circle cx="68" cy="53" r="2.6"/><circle cx="78" cy="59" r="2.6"/>
+          <circle cx="60" cy="65" r="2.6"/><circle cx="72" cy="67" r="2.6"/><circle cx="48" cy="64" r="2.6"/>
+        </g>
+        <path d="M41 3 C45 11 55 15 55 25 C55 33 48 38 41 38 C34 38 27 33 27 25 C27 18 31 14 34 10 C34 15 36 17 38 18 C37 12 38 7 41 3 Z" fill="#e6390f"/>
+        <path d="M41 11 C44 16 50 19 50 26 C50 32 46 36 41 36 C36 36 32 32 32 26 C32 21 35 18 37 15 C37 19 38 20 39 21 C38 17 39 13 41 11 Z" fill="#ff8a2a"/>
+        <ellipse cx="41" cy="29" rx="5" ry="8" fill="#ffd21f"/>
+        <ellipse cx="41" cy="31" rx="2.4" ry="4.4" fill="#fff3c4"/>
+        <g fill="#ffcf5a"><circle cx="22" cy="18" r="2"/><circle cx="61" cy="12" r="2.2"/><circle cx="66" cy="30" r="1.8"/><circle cx="18" cy="36" r="1.8"/><circle cx="52" cy="4" r="1.6"/></g>
+      </svg>
+      <div>
+        <span class="code">INDEX_UP</span>
+        <h3>Indicador pra cima</h3>
+        <p>Só o indicador apontando pra cima, com o resto dobrado: um foguinho acende bem na ponta do dedo, tremulando e soltando faíscas, e segue a sua mão enquanto o dedo estiver levantado.</p>
+      </div>
+    </article>
   </section>
 
   <div class="tips">
-    <span><i>01</i> Feche o punho e ele lê <b style="font-family:var(--mono);font-size:12px;color:var(--muted)">FIST</b> — ainda sem efeito, é o próximo passo natural.</span>
+    <span><i>01</i> Punho fechado ele lê <b style="font-family:var(--mono);font-size:12px;color:var(--muted)">FIST</b> e não solta nada — os confetes só vêm quando o polegar sobe de verdade.</span>
     <span><i>02</i> O vídeo é espelhado, igual preview de webcam: mexeu pra direita, o HUD vai pra direita.</span>
   </div>
 
@@ -291,10 +359,13 @@
    2) O MediaPipe Hands recebe cada frame e devolve 21 pontos da mão
       (landmarks), com x/y normalizados entre 0 e 1.
    3) reconhecerGesto() olha esses pontos e decide: OPEN_PALM, PINCH,
-      FIST ou NONE.  ← gesto novo? É aqui que ele entra.
+      INDEX_UP, THUMB_UP, FIST ou NONE.  ← gesto novo? É aqui que ele entra.
    4) Um loop de desenho (requestAnimationFrame) pinta o efeito do
-      gesto + o esqueleto num <canvas> por cima do vídeo.
-      ← efeito novo? Registre em EFEITOS.
+      gesto + o esqueleto num <canvas> por cima do vídeo. Os confetes
+      do joinha e as partículas do foguinho vivem na seção PARTÍCULAS,
+      porque continuam caindo/subindo mesmo depois que o gesto acaba.
+      ← efeito novo? Registre em EFEITOS (ou como partículas, se ele
+      precisar sobreviver ao gesto).
    Nada é enviado pra servidor: o modelo roda inteiro no aparelho.
    ===================================================================== */
 
@@ -323,7 +394,9 @@ const estado = {
   gesto: "NONE",
   confianca: 0,            // 0-99, mostrado ao lado do HUD
   confiancaAlvo: 0,
-  opacidade: { OPEN_PALM: 0, PINCH: 0 },  // fade de cada efeito
+  // Fade de cada efeito desenhado na hora. THUMB_UP não entra aqui:
+  // confete é partícula, ele nasce e cai no ritmo dele, sem fade global.
+  opacidade: { OPEN_PALM: 0, PINCH: 0, INDEX_UP: 0 },
   fps: 0,
   stream: null,
   hands: null,
@@ -395,6 +468,42 @@ function reconhecerGesto(p){
     return { gesto: "PINCH", confianca: conf };
   }
 
+  // A partir daqui, os dois gestos de "só um dedo". O que separa eles
+  // da pinça e do punho não é um dedo só, é o conjunto: quais dedos
+  // longos estão estendidos, a que distância o polegar está do
+  // indicador e se a ponta em questão está mesmo apontando pra cima
+  // (y menor = mais alto na tela).
+  const longosAbertos = [dedos.indicador, dedos.medio, dedos.anelar, dedos.mindinho]
+    .filter(Boolean).length;
+
+  // INDICADOR PRA CIMA (o foguinho): só o indicador estendido, com
+  // médio/anelar/mindinho dobrados. O polegar pode estar dobrado junto
+  // aos dedos — por isso ele não entra na conta, só precisa estar longe
+  // da ponta do indicador (é essa distância que separa da pinça, onde
+  // as duas pontas se encostam). A ponta também tem que estar bem acima
+  // da base do dedo, senão apontar de lado acenderia o fogo.
+  if (dedos.indicador && longosAbertos === 1 && folgaPinca > 0.45 &&
+      p[8].y < p[5].y - tamanhoMao * 0.25){
+    const esticamento = dist(p[8], p[0]) / (dist(p[6], p[0]) || 0.001);
+    const conf = Math.max(76, Math.min(99, 62 + (esticamento - 1.08) * 95));
+    return { gesto: "INDEX_UP", confianca: conf };
+  }
+
+  // JOINHA (os confetes): nenhum dedo longo estendido e o polegar
+  // claramente de pé. É isso que separa do punho — no punho o polegar
+  // fica deitado por cima dos dedos, com a ponta abaixo das articulações
+  // e perto do pulso; no joinha a ponta passa bem acima da base do médio
+  // e se afasta do pulso mais que o tamanho da própria mão. Como esta
+  // condição vem antes do FIST, o joinha sempre ganha a disputa.
+  const polegarDePe = dedos.polegar &&
+    dist(p[4], p[0]) > tamanhoMao * 1.05 &&
+    p[4].y < p[9].y - tamanhoMao * 0.08;
+  if (longosAbertos === 0 && polegarDePe){
+    const altura = dist(p[4], p[0]) / tamanhoMao;   // ~1.1 tímido · ~1.5 joinha cheio
+    const conf = Math.max(78, Math.min(99, 58 + (altura - 1.05) * 80));
+    return { gesto: "THUMB_UP", confianca: conf };
+  }
+
   // PALMA ABERTA: pelo menos 4 dedos estendidos.
   if (abertos >= 4){
     // Confiança a partir do quanto os dedos estão esticados — é esse
@@ -406,15 +515,18 @@ function reconhecerGesto(p){
     return { gesto: "OPEN_PALM", confianca: conf };
   }
 
-  // PUNHO: quase tudo dobrado. Por enquanto é só o rótulo — o efeito
-  // dele é um ótimo próximo passo (registre em EFEITOS).
+  // PUNHO: quase tudo dobrado, polegar junto dos dedos. Continua só com
+  // o rótulo, sem efeito — o joinha já foi decidido lá em cima.
   if (abertos <= 1) return { gesto: "FIST", confianca: 88 };
 
   return { gesto: "NONE", confianca: 0 };  // mão na tela, gesto no meio do caminho
 }
 
 /* Anti-tremida de gesto: só troca depois de alguns frames seguidos
-   lendo a mesma coisa, pra o HUD não piscar na transição. */
+   lendo a mesma coisa, pra o HUD não piscar na transição. É também o
+   que impede o joinha de alternar com o punho (ou o indicador com a
+   pinça) quando a mão passa bem em cima da fronteira entre os dois —
+   sem isso, os confetes explodiriam de novo a cada piscada. */
 let candidato = "NONE", sequencia = 0;
 function confirmarGesto(leitura){
   if (leitura.gesto === candidato) sequencia++;
@@ -446,6 +558,12 @@ function raioDaMao(m, c){
   return Math.max(56, Math.min(maior * 1.20, Math.min(L, A) * 0.44));
 }
 function arco(c, r, inicio, fim){ ctx.beginPath(); ctx.arc(c.x, c.y, r, inicio, fim); ctx.stroke(); }
+function alturaDaChama(m){
+  // O foguinho acompanha o tamanho da mão na tela: chegou perto da
+  // câmera, a chama cresce junto. dist(pulso, base do médio) é a mesma
+  // régua do reconhecedor, só que aqui já em pixels.
+  return Math.max(44, Math.min(dist(m[0], m[9]) * 0.88, A * 0.38));
+}
 
 const EFEITOS = {
 
@@ -595,7 +713,238 @@ const EFEITOS = {
 
     ctx.restore();
   },
+
+  /* --- Indicador pra cima: o corpo da chama -----------------------
+     Aqui fica só a chama em si (camadas vermelho → laranja → amarelo
+     tremulando na ponta do dedo). As partículas e as faíscas que sobem
+     moram na seção PARTÍCULAS, porque elas terminam de subir e somem
+     mesmo depois que o dedo abaixa. */
+  INDEX_UP(m, t, alfa){
+    const ponta = m[8];
+    const base = { x: ponta.x, y: ponta.y + 5 };
+    // Tremulação: três senos em ritmos diferentes mexem na altura e
+    // empurram a ponta da chama pros lados. Um seno só fica mecânico,
+    // três somados já parecem fogo de verdade.
+    const respiro = 1 + Math.sin(t * 9.2) * 0.06 + Math.sin(t * 15.7 + 1.3) * 0.045
+                      + Math.sin(t * 4.3) * 0.05;
+    const alt = alturaDaChama(m) * respiro;
+    const inclinacao = (Math.sin(t * 6.8) * 0.10 + Math.sin(t * 12.9 + 2.1) * 0.05) * alt;
+
+    ctx.save();
+    ctx.globalAlpha = alfa;
+    ctx.globalCompositeOperation = "lighter";   // soma luz: o fogo brilha sobre o vídeo
+
+    // Halo de luz ao redor da ponta do dedo
+    const halo = ctx.createRadialGradient(base.x, base.y - alt * 0.35, 0,
+                                          base.x, base.y - alt * 0.35, alt * 0.82);
+    halo.addColorStop(0, "rgba(255,150,40,.34)");
+    halo.addColorStop(0.5, "rgba(255,90,20,.16)");
+    halo.addColorStop(1, "rgba(255,70,10,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(base.x, base.y - alt * 0.35, alt * 0.95, 0, Math.PI * 2); ctx.fill();
+
+    // Uma camada da chama: gota com a ponta inclinada pelo vento.
+    const camada = (escala, cor) => {
+      const a = alt * escala, l = alt * 0.42 * Math.sqrt(escala);
+      const tx = base.x + inclinacao * escala;      // ponta da gota
+      const ty = base.y - a;
+      ctx.fillStyle = cor;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      // lado direito: desce da ponta, estufa no meio e fecha na base
+      ctx.bezierCurveTo(tx + l * 0.10, base.y - a * 0.80,
+                        base.x + l / 2,  base.y - a * 0.44,
+                        base.x + l / 2,  base.y - a * 0.20);
+      ctx.bezierCurveTo(base.x + l / 2,  base.y - a * 0.04,
+                        base.x + l * 0.24, base.y,
+                        base.x, base.y);
+      // lado esquerdo, espelhado
+      ctx.bezierCurveTo(base.x - l * 0.24, base.y,
+                        base.x - l / 2,  base.y - a * 0.04,
+                        base.x - l / 2,  base.y - a * 0.20);
+      ctx.bezierCurveTo(base.x - l / 2,  base.y - a * 0.44,
+                        tx - l * 0.10,   base.y - a * 0.80,
+                        tx, ty);
+      ctx.fill();
+    };
+    camada(1.00, "rgba(214,48,8,.78)");     // vermelho por fora
+    camada(0.74, "rgba(255,116,18,.88)");   // laranja
+    camada(0.50, "rgba(255,196,32,.95)");   // amarelo
+    camada(0.28, "rgba(255,243,196,.98)");  // miolo quase branco
+
+    ctx.restore();
+  },
 };
+
+/* =====================================================================
+   PARTÍCULAS — confetes do joinha e faíscas do foguinho
+   ---------------------------------------------------------------------
+   Diferente dos EFEITOS, partícula tem vida própria: o confete que já
+   está no ar continua caindo depois que você desfaz o joinha, e a
+   faísca termina de subir depois que o dedo abaixa. Por isso elas
+   vivem em listas próprias, atualizadas pelo tempo real (dt) — assim
+   a física não muda se a tela for de 60 ou 120 Hz.
+
+   A ordem do desenho importa: confetes entram ANTES dos efeitos e do
+   esqueleto, pra festa acontecer atrás de você, sem cobrir a mão nem
+   os textos. O fogo entra por último, porque ele está na sua frente,
+   aceso na ponta do dedo.
+   ===================================================================== */
+const CORES_CONFETE = ["#ff4d8d", "#ffd21f", "#22d3ee", "#34d399",
+                       "#ff7a1a", "#a78bfa", "#ff2b2b", "#f5f7fa"];
+const MAX_CONFETES = 300, MAX_CHAMAS = 200;   // teto de vivas: performance protegida
+let confetes = [], chamas = [];
+let sobraConfete = 0, sobraChama = 0;         // acumuladores de taxa de emissão
+let ultimaExplosao = -10, gestoNoQuadroAnterior = "NONE";
+const sorteio = (min, max) => min + Math.random() * (max - min);
+
+function soltarConfete(x, y, vx, vy){
+  if (confetes.length >= MAX_CONFETES) return;
+  const base = Math.max(6, Math.min(L, A) * 0.019);
+  const serpentina = Math.random() < 0.22;    // uns são tirinhas compridas
+  confetes.push({
+    x, y, vx, vy,
+    w: serpentina ? base * 0.42 : base * sorteio(0.8, 1.3),
+    h: serpentina ? base * 1.9  : base * sorteio(0.5, 0.75),
+    cor: CORES_CONFETE[(Math.random() * CORES_CONFETE.length) | 0],
+    angulo: Math.random() * Math.PI * 2,
+    giro: sorteio(-9, 9),                     // rotação própria
+    virada: sorteio(4, 11),                   // ritmo de "virar de lado" no ar
+    fase: Math.random() * Math.PI * 2,
+    balanco: sorteio(1.2, 2.6),               // ritmo do vai-e-vem lateral
+    queda: sorteio(120, 230),                 // velocidade final de queda (o papel freia)
+  });
+}
+
+/* A explosão de entrada: dois canhões nos cantos de baixo, mirados pra
+   dentro e pra cima, pra os confetes cruzarem o quadro inteiro. */
+function explodirConfetes(){
+  for (const lado of [-1, 1]){                // -1 = canto esquerdo
+    const ox = lado < 0 ? L * 0.06 : L * 0.94;
+    for (let i = 0; i < 78; i++){
+      // Ângulo medido a partir da vertical, abrindo pra dentro da tela
+      const abertura = sorteio(0.06, 0.68) * -lado;
+      const forca = A * sorteio(1.25, 2.05);
+      soltarConfete(ox + sorteio(-14, 14), A + 12,
+                    Math.sin(abertura) * forca, -Math.cos(abertura) * forca);
+    }
+  }
+}
+
+function desenharConfetes(dt, t){
+  // Física de papel: em vez de gravidade pura, a velocidade vertical é
+  // puxada aos poucos pra velocidade de queda de cada pedaço. É isso
+  // que faz o confete subir rápido, frear no topo e descer flutuando.
+  confetes = confetes.filter(c => c.y < A + 40);
+  for (const c of confetes){
+    c.vy += (c.queda - c.vy) * Math.min(1, 1.05 * dt);
+    c.vx *= Math.max(0, 1 - 1.5 * dt);
+    c.x += (c.vx + Math.sin(t * c.balanco + c.fase) * 58) * dt;
+    c.y += c.vy * dt;
+    c.angulo += c.giro * dt;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.angulo);
+    // Escalar o x por um cosseno imita o papel virando de lado no ar
+    ctx.scale(Math.cos(t * c.virada + c.fase), 1);
+    ctx.fillStyle = c.cor;
+    ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    ctx.restore();
+  }
+}
+
+/* Brilho suave pré-desenhado pras partículas de fogo: desenhar uma
+   imagem pronta é bem mais leve que criar gradiente por partícula. */
+function criarBrilho(r, g, b){
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g2 = c.getContext("2d");
+  const grad = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+  grad.addColorStop(0.4, `rgba(${r},${g},${b},.55)`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  g2.fillStyle = grad;
+  g2.fillRect(0, 0, 64, 64);
+  return c;
+}
+const BRILHO_AMARELO = criarBrilho(255, 214, 64);
+const BRILHO_LARANJA = criarBrilho(255, 122, 26);
+const BRILHO_VERMELHO = criarBrilho(214, 48, 8);
+
+function desenharChamas(dt, t){
+  chamas = chamas.filter(p => p.vida > 0);
+  if (!chamas.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const p of chamas){
+    p.vida -= dt;
+    p.vy *= Math.max(0, 1 - 0.9 * dt);        // sobe e vai perdendo o fôlego
+    p.x += (p.vx + Math.sin(t * 11 + p.fase) * 34) * dt;
+    p.y += p.vy * dt;
+    const idade = 1 - p.vida / p.total;       // 0 = recém-nascida, 1 = apagando
+    if (p.faisca){
+      // Faísca: pontinho claro que voa mais longe e pisca
+      ctx.globalAlpha = Math.max(0, (1 - idade) * (0.65 + Math.sin(t * 22 + p.fase) * 0.35));
+      ctx.fillStyle = "#ffd977";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.tam, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // A partícula de fogo esfria conforme sobe: amarela na base,
+      // laranja no meio, vermelha e sumindo na ponta
+      const brilho = idade < 0.3 ? BRILHO_AMARELO : idade < 0.68 ? BRILHO_LARANJA : BRILHO_VERMELHO;
+      const tam = p.tam * (1 - idade * 0.72);
+      ctx.globalAlpha = Math.min(1, (1 - idade) * 2.2) * 0.6;
+      ctx.drawImage(brilho, p.x - tam, p.y - tam, tam * 2, tam * 2);
+    }
+  }
+  ctx.restore();
+}
+
+/* Quem liga as torneiras: chamado a cada quadro com a mão em pixels
+   (ou null, se não tem mão na tela). Só emite — quem desenha são as
+   funções acima, e elas rodam mesmo sem mão, pra partícula que já
+   nasceu terminar o caminho dela. */
+function emitirParticulas(mao, t, dt){
+  const gesto = mao ? estado.gesto : "NONE";
+
+  // Entrou no joinha agora? Explosão. O respiro de 1,2s evita canhão
+  // duplo se o gesto piscar bem na fronteira.
+  if (gesto === "THUMB_UP" && gestoNoQuadroAnterior !== "THUMB_UP" &&
+      t - ultimaExplosao > 1.2){
+    explodirConfetes();
+    ultimaExplosao = t;
+  }
+  gestoNoQuadroAnterior = gesto;
+
+  // Segurou o joinha: chuva contínua vindo de cima, uns 72 por segundo
+  if (gesto === "THUMB_UP"){
+    sobraConfete += dt * 72;
+    while (sobraConfete >= 1){
+      sobraConfete--;
+      soltarConfete(Math.random() * L, -14, sorteio(-40, 40), sorteio(30, 110));
+    }
+  } else sobraConfete = 0;
+
+  // Indicador de pé: o fogo nasce na ponta do dedo (landmark 8)
+  if (gesto === "INDEX_UP" && mao){
+    const ponta = mao[8], alt = alturaDaChama(mao);
+    sobraChama += dt * 115;
+    while (sobraChama >= 1){
+      sobraChama--;
+      if (chamas.length >= MAX_CHAMAS) break;
+      const faisca = Math.random() < 0.16;
+      const vida = faisca ? sorteio(0.6, 1.15) : sorteio(0.4, 0.85);
+      chamas.push({
+        x: ponta.x + sorteio(-0.09, 0.09) * alt,
+        y: ponta.y - Math.random() * alt * 0.14,
+        vx: sorteio(-0.16, 0.16) * alt,
+        vy: -alt * (faisca ? sorteio(1.3, 2.2) : sorteio(0.95, 1.8)),
+        vida, total: vida, faisca,
+        tam: faisca ? sorteio(1.3, 2.4) : alt * sorteio(0.07, 0.13),
+        fase: Math.random() * Math.PI * 2,
+      });
+    }
+  } else sobraChama = 0;
+}
 
 /* Esqueleto da mão: linhas brancas + pontos vermelhos (cena 2 do vídeo).
    Desenhado por último, pra ficar por cima de qualquer efeito. */
@@ -622,9 +971,14 @@ function desenharEsqueleto(m){
    É ele que suaviza os pontos (interpolação até o alvo), gira os
    anéis e faz o fade dos efeitos — por isso nada treme nem pisca.
    --------------------------------------------------------------------- */
+let ultimoQuadro = 0;
 function desenhar(agora){
   requestAnimationFrame(desenhar);
   const t = agora / 1000;
+  // dt = segundos desde o quadro passado, com teto pra aba que ficou
+  // em segundo plano não teleportar as partículas ao voltar
+  const dt = ultimoQuadro ? Math.min(0.05, t - ultimoQuadro) : 0.016;
+  ultimoQuadro = t;
   ctx.clearRect(0, 0, L, A);
   if (estado.modo === "parado") return;
 
@@ -646,11 +1000,22 @@ function desenhar(agora){
     estado.opacidade[nome] += (alvo - estado.opacidade[nome]) * 0.14;
   }
 
-  if (!estado.pontos || !estado.maoPresente) return;
-  const mao = estado.pontos.map(projetar);
-  for (const [nome, alfa] of Object.entries(estado.opacidade))
-    if (alfa > 0.02 && EFEITOS[nome]) EFEITOS[nome](mao, t, Math.min(alfa, 1));
-  desenharEsqueleto(mao);
+  const mao = (estado.pontos && estado.maoPresente) ? estado.pontos.map(projetar) : null;
+  emitirParticulas(mao, t, dt);
+
+  // Camada de fundo: os confetes caem atrás de você, então entram antes
+  // de qualquer efeito, do esqueleto e (por serem canvas) dos textos
+  desenharConfetes(dt, t);
+
+  if (mao){
+    for (const [nome, alfa] of Object.entries(estado.opacidade))
+      if (alfa > 0.02 && EFEITOS[nome]) EFEITOS[nome](mao, t, Math.min(alfa, 1));
+    desenharEsqueleto(mao);
+  }
+
+  // Por último, o fogo: ele está aceso na ponta do dedo, na sua frente.
+  // Roda mesmo sem mão na tela, pra faísca que já subiu terminar de sumir
+  desenharChamas(dt, t);
 }
 requestAnimationFrame(desenhar);
 
@@ -659,11 +1024,15 @@ requestAnimationFrame(desenhar);
 setInterval(() => {
   $("gestureOut").textContent = estado.maoPresente ? estado.gesto : "NONE";
   $("gestureBox").classList.toggle("pinch", estado.maoPresente && estado.gesto === "PINCH");
+  $("gestureBox").classList.toggle("thumb", estado.maoPresente && estado.gesto === "THUMB_UP");
+  $("gestureBox").classList.toggle("index", estado.maoPresente && estado.gesto === "INDEX_UP");
   $("fpsOut").textContent = estado.modo === "parado" ? "--" : String(Math.round(estado.fps));
   $("handOut").innerHTML = estado.modo === "parado" ? "—"
     : estado.maoPresente ? '<span class="ok">DETECTED</span>' : "SEARCHING";
   $("cardOpen").classList.toggle("active", estado.maoPresente && estado.gesto === "OPEN_PALM");
   $("cardPinch").classList.toggle("active", estado.maoPresente && estado.gesto === "PINCH");
+  $("cardThumb").classList.toggle("active", estado.maoPresente && estado.gesto === "THUMB_UP");
+  $("cardIndex").classList.toggle("active", estado.maoPresente && estado.gesto === "INDEX_UP");
 }, 160);
 
 /* =====================================================================
@@ -759,7 +1128,7 @@ async function ligarCamera(){
     estado.modo = "camera";
     carimbos = [];
     marcarLigado("CAM 01", "Câmera ligada · rastreando");
-    $("underHint").textContent = "// mostre a palma aberta pro HUD · junte polegar e indicador pra pinça";
+    $("underHint").textContent = "// palma = HUD · pinça = círculo amarelo · joinha = confetes · indicador pra cima = foguinho";
     bombearFrames();
   } catch (erro) {
     pararTudo(false);
@@ -805,7 +1174,9 @@ function pararTudo(voltarInicio = true){
   estado.modo = "parado";
   estado.maoPresente = false; estado.gesto = "NONE";
   estado.pontos = null; estado.alvo = null; estado.fps = 0;
-  estado.opacidade.OPEN_PALM = 0; estado.opacidade.PINCH = 0;
+  for (const nome of Object.keys(estado.opacidade)) estado.opacidade[nome] = 0;
+  confetes = []; chamas = [];
+  sobraConfete = 0; sobraChama = 0; gestoNoQuadroAnterior = "NONE";
   if (estado.stream){ estado.stream.getTracks().forEach(t => t.stop()); estado.stream = null; }
   video.srcObject = null;
   $("btnStop").hidden = true;
@@ -819,7 +1190,7 @@ function pararTudo(voltarInicio = true){
 
 /* =====================================================================
    PRÉVIA SEM CÂMERA
-   Uma mão sintética que passeia pela tela alternando os dois gestos,
+   Uma mão sintética que passeia pela tela alternando os quatro gestos,
    usando exatamente o mesmo desenho da câmera real. Serve pra ver o
    efeito antes de liberar a permissão — e pra testar efeito novo
    sem precisar ficar fazendo gesto na frente do PC.
@@ -838,24 +1209,52 @@ const POSE_PINCA = [
   [.03,0],[.055,-.088],[.068,-.16],[.078,-.218],
   [.08,.02],[.112,-.048],[.134,-.10],[.15,-.15]
 ];
+/* Joinha: polegar de pé à esquerda, os quatro dedos enrolados — repare
+   que cada dedo longo sobe até a articulação do meio e volta pra baixo,
+   que é exatamente o desenho que o reconhecedor chama de "dobrado". */
+const POSE_JOINHA = [
+  [0,.17],[-.06,.11],[-.10,.05],[-.115,-.03],[-.12,-.11],
+  [-.07,0],[-.073,-.03],[-.06,-.005],[-.045,.025],
+  [-.02,-.01],[-.02,-.045],[-.005,-.01],[0,.03],
+  [.03,0],[.033,-.04],[.045,-.005],[.048,.032],
+  [.08,.02],[.088,-.012],[.097,.012],[.095,.045]
+];
+/* Indicador pra cima: mesmo punho do joinha, mas o indicador esticado
+   e o polegar deitado por cima dos dedos dobrados, longe da ponta. */
+const POSE_INDICADOR = [
+  [0,.17],[-.06,.11],[-.09,.06],[-.07,.02],[-.03,.005],
+  [-.07,0],[-.08,-.085],[-.085,-.155],[-.09,-.22],
+  [-.02,-.01],[-.02,-.045],[-.005,-.01],[0,.03],
+  [.03,0],[.033,-.04],[.045,-.005],[.048,.032],
+  [.08,.02],[.088,-.012],[.097,.012],[.095,.045]
+];
+const POSES_PREVIA = [POSE_ABERTA, POSE_PINCA, POSE_JOINHA, POSE_INDICADOR];
+/* No indicador a mão desce um pouco, senão a chama nasce colada no
+   topo e sai cortada pelo quadro. */
+const RECUO_PREVIA = [0, 0, 0, 0.10];
 let previaInicio = 0, previaFrames = [];
 function atualizarPrevia(t){
   if (!previaInicio) previaInicio = t;
   const s = t - previaInicio;
-  const ciclo = s % 7;                       // 3s palma · 0,6 troca · 3s pinça · troca
-  let mistura;                               // 0 = aberta, 1 = pinça
-  if (ciclo < 3) mistura = 0;
-  else if (ciclo < 3.6) mistura = (ciclo - 3) / 0.6;
-  else if (ciclo < 6.4) mistura = 1;
-  else mistura = 1 - (ciclo - 6.4) / 0.6;
+  // Cada gesto segura 3s e a mão leva 0,6s pra virar o próximo:
+  // palma → pinça → joinha (confetes) → indicador (fogo) → palma…
+  const SEGURAR = 3, TROCAR = 0.6, PASSO = SEGURAR + TROCAR;
+  const ciclo = s % (PASSO * POSES_PREVIA.length);
+  const indice = Math.floor(ciclo / PASSO);
+  const dentro = ciclo % PASSO;
+  let mistura = dentro < SEGURAR ? 0 : (dentro - SEGURAR) / TROCAR;
   mistura = mistura * mistura * (3 - 2 * mistura);   // suaviza a troca
+  const de = POSES_PREVIA[indice];
+  const para = POSES_PREVIA[(indice + 1) % POSES_PREVIA.length];
 
   // Passeio da mão + uma leve inclinação, pra parecer mão de verdade.
   const cx = 0.5 + Math.sin(s * 0.55) * 0.20;
-  const cy = 0.56 + Math.sin(s * 0.83 + 1.2) * 0.07;
+  const recuo = RECUO_PREVIA[indice] +
+    (RECUO_PREVIA[(indice + 1) % POSES_PREVIA.length] - RECUO_PREVIA[indice]) * mistura;
+  const cy = 0.56 + Math.sin(s * 0.83 + 1.2) * 0.05 + recuo;
   const rot = Math.sin(s * 0.7) * 0.16, cos = Math.cos(rot), sen = Math.sin(rot);
-  estado.alvo = POSE_ABERTA.map(([ax,ay], i) => {
-    const [bx,by] = POSE_PINCA[i];
+  estado.alvo = de.map(([ax,ay], i) => {
+    const [bx,by] = para[i];
     const x = ax + (bx - ax) * mistura, y = ay + (by - ay) * mistura;
     return { x: cx + x * cos - y * sen, y: cy + (x * sen + y * cos) * 1.55 };
   });
@@ -877,7 +1276,7 @@ function ligarPrevia(){
   estado.modo = "previa";
   previaInicio = 0; previaFrames = [];
   marcarLigado("PRÉVIA", "Prévia sem câmera · mão sintética");
-  $("underHint").textContent = "// prévia: a mão alterna palma aberta e pinça sozinha, pelo mesmo código da câmera";
+  $("underHint").textContent = "// prévia: a mão alterna palma, pinça, joinha e indicador sozinha, pelo mesmo código da câmera";
 }
 
 /* Botões */

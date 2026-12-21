@@ -10,8 +10,10 @@ Base de visão computacional no navegador: a câmera reconhece o movimento da m�
 |---|---|
 | **Palma aberta** (dedos espalhados) | Abre o HUD circular ciano com anel laranja, marcas de escala e número de confiança, seguindo a mão |
 | **Pinça** (polegar + indicador juntos) | Círculo amarelo/laranja ao redor da mão com o texto "Pinch detected" |
+| **Joinha** (só o polegar aparecendo, pra cima) | Explosão de confetes coloridos atrás de você, chovendo enquanto segurar o gesto |
+| **Indicador pra cima** (só ele estendido) | Foguinho aceso na ponta do dedo, tremulando e soltando faíscas, seguindo a mão |
 
-O esqueleto da mão é desenhado com pontos vermelhos e linhas brancas sobre o vídeo espelhado. A tela também mostra o gesto atual (`GESTURE: OPEN_PALM / PINCH / NONE`) e o FPS real.
+O esqueleto da mão é desenhado com pontos vermelhos e linhas brancas sobre o vídeo espelhado. A tela também mostra o gesto atual (`GESTURE: OPEN_PALM / PINCH / THUMB_UP / INDEX_UP / NONE`) e o FPS real.
 
 ## Como funciona
 
