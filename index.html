@@ -155,6 +155,72 @@
   footer a{color:var(--cyan);text-decoration:none}
   footer a:hover{text-decoration:underline}
 
+  /* ---------- seletor de modo ---------- */
+  .modos{display:flex;gap:6px;margin-top:20px;background:var(--panel);border:1px solid var(--line);
+    border-radius:13px;padding:5px;width:fit-content;max-width:100%}
+  .modos button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;
+    padding:0 18px;min-height:42px;border-radius:9px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .modos button .cod{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);font-weight:600}
+  .modos button[aria-pressed="true"]{background:rgba(34,211,238,.13);color:#fff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.4)}
+  .modos button[aria-pressed="true"] .cod{color:var(--cyan)}
+  .modos button#modoCamera[aria-pressed="true"]{background:rgba(255,210,31,.12);box-shadow:inset 0 0 0 1px rgba(255,210,31,.45)}
+  .modos button#modoCamera[aria-pressed="true"] .cod{color:var(--yellow)}
+  .stage{margin-top:12px}
+
+  /* ---------- interface RETRO CAM (só na câmera gestual) ---------- */
+  .retro{position:absolute;z-index:4;font-family:var(--mono);pointer-events:none;opacity:0;transition:opacity .25s;
+    text-shadow:0 1px 6px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}
+  .stage.retro-on .retro{opacity:1}
+  .stage.retro-on .readout{opacity:0}
+  .stage.veil-on .retro{opacity:0}
+  .retro-rec{top:16px;left:20px;color:#ff3b3b;font-weight:700;font-size:14px;letter-spacing:.18em}
+  .retro-rec i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff2b2b;
+    box-shadow:0 0 10px #ff2b2b;margin-right:8px;animation:blink 1.6s infinite}
+  .retro-marca{top:17px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.85);
+    font-size:11px;font-weight:700;letter-spacing:.34em}
+  .retro-data{top:16px;right:20px;color:#fff;font-size:13px;font-weight:600;letter-spacing:.08em;text-align:right}
+  .retro-status{left:20px;bottom:44px;font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--yellow)}
+  .retro-rodape{left:20px;bottom:16px;color:rgba(255,255,255,.92);font-size:12.5px;font-weight:600;letter-spacing:.1em}
+  .retro-rodape b{color:var(--cyan)}
+  .retro-rodape .sep{color:rgba(255,255,255,.4);margin:0 6px}
+
+  /* ---------- controles da câmera gestual + fotos ---------- */
+  .camcontroles{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .camcontroles[hidden]{display:none}
+  .submodos{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+  .submodos button{border:0;background:transparent;color:var(--dim);font-family:var(--mono);font-weight:700;
+    font-size:11.5px;letter-spacing:.1em;padding:0 14px;min-height:34px;border-radius:999px}
+  .submodos button[aria-pressed="true"]{background:rgba(255,210,31,.15);color:var(--yellow)}
+  .submodos button#subDesenho[aria-pressed="true"]{background:rgba(34,211,238,.15);color:var(--cyan)}
+  .btn-foto{background:var(--yellow);color:#2a2000;border:0;font-weight:800;font-size:13.5px;padding:0 18px;min-height:40px;border-radius:999px}
+  .btn-foto:hover{background:#ffe14d}
+  .cores{display:inline-flex;align-items:center;gap:7px;margin-left:4px}
+  .cores span{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+  .cores button{width:26px;height:26px;min-height:26px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+  .cores button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 10px rgba(255,255,255,.35)}
+  .galeria{margin-top:16px}
+  .galeria[hidden]{display:none}
+  .galeria h2{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--dim);
+    text-transform:uppercase;margin:0 0 10px;font-weight:700}
+  .galeria h2 b{color:var(--yellow)}
+  .fotos{display:flex;gap:12px;flex-wrap:wrap}
+  .foto{margin:0;width:232px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .foto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;filter:none}
+  .foto figcaption{display:flex;align-items:center;gap:6px;padding:8px 10px;white-space:nowrap;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .foto figcaption .sp{flex:1}
+  .foto a{color:var(--cyan);text-decoration:none;font-weight:700;border:1px solid var(--line2);
+    padding:5px 10px;border-radius:7px}
+  .foto a:hover{border-color:var(--cyan-d)}
+  .foto button{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:11px;
+    font-family:var(--mono);padding:5px 9px;min-height:0;border-radius:7px}
+  .foto button:hover{color:#ffb4b4;border-color:#5b2a2a}
+  .gcard.camcard .code{color:var(--yellow)}
+  .gcard.drawcard .code{color:var(--cyan)}
+  .seccao{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--dim);
+    text-transform:uppercase;margin:26px 0 0;font-weight:700}
+  .seccao b{color:var(--yellow)}
+  .seccao + .gestures{margin-top:12px}
+
   @media (max-width:640px){
     .wrap{padding:20px 14px 34px}
     .gestures{grid-template-columns:1fr}
@@ -171,6 +237,16 @@
     .btn-ghost{font-size:13px;padding:0 13px;min-height:44px;white-space:nowrap}
     .stage.erro-on .veil .btns{flex-wrap:wrap}
     .topbar .hide-s{display:none}
+    .modos{width:100%}
+    .modos button{flex:1;justify-content:center;padding:0 8px;font-size:13.5px}
+    .modos button .cod{display:none}
+    .retro-marca{display:none}
+    .retro-rec{top:12px;left:14px;font-size:12px}
+    .retro-data{top:12px;right:14px;font-size:10.5px}
+    .retro-status{left:14px;bottom:38px;font-size:11px}
+    .retro-rodape{left:14px;bottom:12px;font-size:10.5px}
+    .foto{width:calc(50% - 6px)}
+    .camcontroles{gap:8px}
   }
   @media (prefers-reduced-motion:reduce){
     .rec.on{animation:none}
@@ -190,7 +266,12 @@
   </div>
 
   <h1>Hand-Tracking <span class="ar">AR</span> User Interface</h1>
-  <p class="sub">As demos 2 e 3 do vídeo no mesmo site: a câmera reconhece a sua mão com <b>quatro gestos</b> — palma aberta abre o HUD circular, pinça dispara o <b>“Pinch detected”</b>, joinha solta uma chuva de confetes e o indicador pra cima acende um foguinho — e, ao mesmo tempo, uma caixa branca acompanha o seu rosto estimando a <b>emoção facial</b>, tipo “feliz (86%)”. Nada sai do seu aparelho.</p>
+  <p class="sub">Dois modos no mesmo site. Em <b>Gestos</b>, a câmera reconhece quatro gestos — HUD circular, <b>“Pinch detected”</b>, confetes e foguinho — e uma caixa branca acompanha o seu rosto estimando a <b>emoção facial</b>. Na <b>Câmera gestual</b>, você faz uma moldura com as duas mãos pra tirar foto em preto e branco sem tocar em nada, ou desenha no ar com o indicador. Nada sai do seu aparelho.</p>
+
+  <div class="modos" role="group" aria-label="Modo do site">
+    <button id="modoGestos" type="button" aria-pressed="true"><span class="cod">01</span>Gestos</button>
+    <button id="modoCamera" type="button" aria-pressed="false"><span class="cod">02 · RETRO CAM</span>Câmera gestual</button>
+  </div>
 
   <section class="stage veil-on" id="stage" aria-label="Vídeo da câmera com efeitos de realidade aumentada">
     <div class="gridbg"></div>
@@ -202,6 +283,13 @@
     <div class="readout r-fps"><span class="k">FPS</span> <span id="fpsOut">--</span></div>
     <div class="readout r-gesture" id="gestureBox"><span class="k">GESTURE:</span> <b id="gestureOut">NONE</b></div>
     <div class="readout r-hand"><span class="k">HAND:</span> <span id="handOut">—</span></div>
+
+    <!-- interface fixa da RETRO CAM: só aparece no modo Câmera gestual -->
+    <div class="retro retro-rec"><i></i>REC</div>
+    <div class="retro retro-marca">RETRO CAM</div>
+    <div class="retro retro-data" id="retroData">--/--/---- --:--:--</div>
+    <div class="retro retro-status" id="retroStatus">MODO CAPTURA</div>
+    <div class="retro retro-rodape" id="retroRodape">CAMERA</div>
 
     <!-- tela inicial -->
     <div class="veil" id="veilStart">
@@ -250,6 +338,28 @@
     <button class="btn-toggle" id="btnEmocao" type="button" aria-pressed="true"><span class="led"></span><span id="btnEmocaoTexto">Emoção facial: ligada</span></button>
     <button class="btn-stop" id="btnStop" type="button" hidden>Desligar</button>
   </div>
+
+  <!-- controles da câmera gestual: o gesto faz tudo, mas nada aqui
+       depende só dele — dá pra trocar, fotografar e limpar no clique -->
+  <div class="camcontroles" id="camControles" hidden>
+    <div class="submodos" role="group" aria-label="Submodo da câmera gestual">
+      <button id="subCamera" type="button" aria-pressed="true">CAMERA</button>
+      <button id="subDesenho" type="button" aria-pressed="false">DESENHO</button>
+    </div>
+    <button class="btn-foto" id="btnFoto" type="button">Tirar foto</button>
+    <button class="btn-stop" id="btnLimpar" type="button">Limpar desenho</button>
+    <span class="cores" role="group" aria-label="Cor do traço">
+      <span>TRAÇO</span>
+      <button type="button" data-cor="#22d3ee" aria-pressed="true" aria-label="Traço ciano" style="background:#22d3ee"></button>
+      <button type="button" data-cor="#ff2ea6" aria-pressed="false" aria-label="Traço magenta" style="background:#ff2ea6"></button>
+      <button type="button" data-cor="#ffd21f" aria-pressed="false" aria-label="Traço amarelo" style="background:#ffd21f"></button>
+    </span>
+  </div>
+
+  <section class="galeria" id="galeria" hidden aria-label="Fotos capturadas">
+    <h2>Fotos capturadas <b id="galeriaConta"></b> · só neste aparelho</h2>
+    <div class="fotos" id="fotos"></div>
+  </section>
 
   <section class="gestures" aria-label="Gestos reconhecidos">
     <article class="gcard" id="cardOpen">
@@ -373,6 +483,68 @@
     </article>
   </section>
 
+  <h2 class="seccao">Modo 02 · <b>Câmera gestual — RETRO CAM</b></h2>
+  <section class="gestures" aria-label="Gestos da câmera gestual">
+    <article class="gcard camcard" id="cardFrame">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <rect x="22" y="20" width="56" height="60" stroke="#ffd21f" stroke-width="2"/>
+        <g stroke="rgba(34,211,238,.55)" stroke-width="1"><path d="M41 20 V80 M59 20 V80 M22 40 H78 M22 60 H78"/></g>
+        <g stroke="#ffd21f" stroke-width="4" stroke-linecap="square">
+          <path d="M22 34 V20 H36"/><path d="M64 20 H78 V34"/><path d="M78 66 V80 H64"/><path d="M36 80 H22 V66"/>
+        </g>
+        <g fill="#22d3ee"><circle cx="22" cy="20" r="3.5"/><circle cx="78" cy="20" r="3.5"/><circle cx="22" cy="80" r="3.5"/><circle cx="78" cy="80" r="3.5"/></g>
+        <g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 52 L12 20 M12 38 L28 38 M88 48 L88 80 M88 62 L72 62"/></g>
+        <g fill="#ff2b2b"><circle cx="12" cy="20" r="3.4"/><circle cx="28" cy="38" r="3"/><circle cx="88" cy="80" r="3.4"/><circle cx="72" cy="62" r="3"/></g>
+      </svg>
+      <div>
+        <span class="code">FRAME · DUAS MÃOS</span>
+        <h3>Moldura com as duas mãos</h3>
+        <p>Faça um “L” com cada mão — indicador pra cima, polegar deitado apontando pra dentro — uma mais alta que a outra, em cantos opostos. O retângulo amarelo acompanha as pontas dos dedos e o miolo já mostra a foto em preto e branco.</p>
+      </div>
+    </article>
+    <article class="gcard camcard" id="cardContagem">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <rect x="16" y="14" width="68" height="72" stroke="#ff2ea6" stroke-width="2.5"/>
+        <g stroke="rgba(34,211,238,.5)" stroke-width="1"><path d="M39 14 V86 M61 14 V86 M16 38 H84 M16 62 H84"/></g>
+        <g stroke="#ff2ea6" stroke-width="4"><path d="M16 30 V14 H32"/><path d="M68 14 H84 V30"/><path d="M84 70 V86 H68"/><path d="M32 86 H16 V70"/></g>
+        <text x="50" y="68" text-anchor="middle" font-family="Archivo,sans-serif" font-size="52" font-weight="800" fill="#ff2ea6">1</text>
+      </svg>
+      <div>
+        <span class="code">3 · 2 · 1 · FOTO</span>
+        <h3>Contagem e captura sem tocar</h3>
+        <p>Segurou a moldura paradinha, a contagem começa sozinha: 3 e 2 amarelos, 1 magenta, flash — e a foto recortada aparece aqui embaixo, pronta pra baixar em PNG. Desfez a moldura no meio, a contagem cancela.</p>
+      </div>
+    </article>
+    <article class="gcard drawcard" id="cardDesenho">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <ellipse cx="46" cy="56" rx="34" ry="26" stroke="#22d3ee" stroke-width="4" stroke-dasharray="150 30" stroke-linecap="round" transform="rotate(-8 46 56)"/>
+        <circle cx="76" cy="34" r="10" stroke="#22d3ee" stroke-width="2.5"/>
+        <g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M76 34 L78 58 L84 78 M78 58 L68 66 L70 78"/></g>
+        <circle cx="76" cy="34" r="4" fill="#ff2b2b"/>
+      </svg>
+      <div>
+        <span class="code">AIR CANVAS</span>
+        <h3>Desenho no ar</h3>
+        <p>No submodo DESENHO, só o indicador levantado vira caneta: o traço ciano segue a ponta do dedo e fica na tela quando você abaixa a mão. Punho fechado segurado limpa tudo — ou use o botão e troque a cor.</p>
+      </div>
+    </article>
+    <article class="gcard drawcard" id="cardSwap">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle cx="50" cy="50" r="38" stroke="rgba(255,210,31,.25)" stroke-width="5"/>
+        <circle cx="50" cy="50" r="38" stroke="#ff7a1a" stroke-width="5" stroke-dasharray="170 70" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+        <g stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+          <path d="M50 80 L40 62 L34 44 M50 80 L44 58 L42 36 M50 80 L52 58 L52 34 M50 80 L60 60 L63 38 M50 80 L68 64 L74 48"/>
+        </g>
+        <g fill="#ff2b2b"><circle cx="34" cy="44" r="3"/><circle cx="42" cy="36" r="3"/><circle cx="52" cy="34" r="3"/><circle cx="63" cy="38" r="3"/><circle cx="74" cy="48" r="3"/><circle cx="50" cy="80" r="3.4"/></g>
+      </svg>
+      <div>
+        <span class="code">SWAP · PALMA SEGURADA</span>
+        <h3>Palma aberta troca de submodo</h3>
+        <p>Mostre a palma aberta e segure: um anel amarelo/laranja enche ao redor dela em cerca de um segundo e o site alterna entre CAMERA e DESENHO. Soltou antes de encher, nada acontece.</p>
+      </div>
+    </article>
+  </section>
+
   <div class="tips">
     <span><i>01</i> Punho fechado ele lê <b style="font-family:var(--mono);font-size:12px;color:var(--muted)">FIST</b> e não solta nada — os confetes só vêm quando o polegar sobe de verdade.</span>
     <span><i>02</i> O vídeo é espelhado, igual preview de webcam: mexeu pra direita, o HUD e a caixa do rosto vão pra direita.</span>
@@ -380,8 +552,8 @@
   </div>
 
   <footer>
-    BASE · MediaPipe Hands (21 landmarks) + FaceMesh (468 landmarks), alternando os frames · canvas 2D · referência: <a href="https://www.youtube.com/shorts/3XtIIPREjOc" target="_blank" rel="noopener">Shorts de visão computacional</a>, demos 2 e 3<br>
-    Pra expandir: novos gestos entram em <span style="color:var(--cyan)">reconhecerGesto()</span>, novos efeitos em <span style="color:var(--cyan)">EFEITOS</span> e novas emoções (ou o ajuste dos limiares) em <span style="color:var(--cyan)">reconhecerEmocao()</span> — o código está comentado nesses pontos.
+    BASE · MediaPipe Hands (21 landmarks, até 2 mãos) + FaceMesh (468 landmarks), alternando os frames · canvas 2D · referências: <a href="https://www.youtube.com/shorts/3XtIIPREjOc" target="_blank" rel="noopener">Shorts de visão computacional</a> (demos 2 e 3) e <a href="https://www.youtube.com/shorts/8tnF4507yo0" target="_blank" rel="noopener">Gesture-Controlled Camera</a><br>
+    Pra expandir: novos gestos entram em <span style="color:var(--cyan)">reconhecerGesto()</span>, novos efeitos em <span style="color:var(--cyan)">EFEITOS</span>, novas emoções em <span style="color:var(--cyan)">reconhecerEmocao()</span> e a moldura/contagem/captura/desenho moram na seção <span style="color:var(--yellow)">CÂMERA GESTUAL</span> — o código está comentado nesses pontos. O “snap” citado na descrição do vídeo não aparece nele e é difícil de detectar com confiança, então a foto sai da moldura ou do botão.
   </footer>
 </div>
 
@@ -455,6 +627,28 @@ const estado = {
   emocaoConf: 0,           // percentual suavizado (o do rótulo)
   emocaoConfAlvo: 0,
   previaRosto: null,       // rosto sintético da prévia, quando ela está rodando
+  // Câmera gestual (RETRO CAM)
+  modoUI: "gestos",        // "gestos" | "camera" — o seletor acima do vídeo
+  submodo: "CAMERA",       // "CAMERA" | "DESENHO", dentro da câmera gestual
+  maosAlvo: [],            // landmarks crus de até 2 mãos
+  maos: [],                // as mesmas mãos, já suavizadas
+  frameAlvo: null,         // retângulo cru da moldura (0-1), ou null
+  frame: null,             // retângulo suavizado, o que é desenhado
+  frameVistoEm: -10,       // última vez que a moldura foi reconhecida
+  frameAncora: null,       // centro de referência pra medir a estabilidade
+  frameEstavelDesde: null,
+  contagemInicio: null,    // quando o 3-2-1 começou
+  frameBloqueado: false,   // já fotografou: espera desfazer a moldura
+  fotos: 0,                // contador "FOTO n" (só cresce)
+  tracos: [],              // desenho de verdade: [{cor, pontos:[{x,y}]}]
+  tracosPrevia: [],        // o oval da prévia, separado pra não sujar o seu
+  tracoAtual: null,
+  corTraco: "#22d3ee",
+  palmaDesde: null, swapBloqueado: false, swapProgresso: 0,
+  punhoDesde: null, punhoBloqueado: false, punhoProgresso: 0,
+  flashEm: -10, aviso: null,   // aviso = { texto, ate }
+  previaFase: "gestos",    // "gestos" | "moldura" | "desenho"
+  complexidade: 1, cameraDesde: 0,
 };
 
 /* ---------------------------------------------------------------------
@@ -466,7 +660,10 @@ const estado = {
 let L = 0, A = 0; // largura/altura do canvas em pixels CSS
 function redimensionar(){
   const r = stage.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // DPR com teto de 1.5: numa tela retina o canvas teria 4x os pixels
+  // pra pintar a cada quadro, e o olho não ganha quase nada com isso.
+  // 1.5 mantém linha e texto nítidos sem esquentar o celular.
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   L = r.width; A = r.height;
   canvas.width = Math.round(L * dpr);
   canvas.height = Math.round(A * dpr);
@@ -1037,13 +1234,21 @@ const EFEITOS = {
 const CORES_CONFETE = ["#ff4d8d", "#ffd21f", "#22d3ee", "#34d399",
                        "#ff7a1a", "#a78bfa", "#ff2b2b", "#f5f7fa"];
 const MAX_CONFETES = 300, MAX_CHAMAS = 200;   // teto de vivas: performance protegida
+/* O teto escala com o FPS medido: aparelho folgado ganha a festa
+   cheia, aparelho suando solta menos papel e menos faísca — o efeito
+   continua reconhecível e sobra fôlego pros modelos, que importam mais. */
+function tetoParticulas(base){
+  const fps = estado.fps || 60;
+  const escala = fps >= 28 ? 1 : fps >= 18 ? 0.65 : fps >= 12 ? 0.4 : 0.25;
+  return Math.round(base * escala);
+}
 let confetes = [], chamas = [];
 let sobraConfete = 0, sobraChama = 0;         // acumuladores de taxa de emissão
 let ultimaExplosao = -10, gestoNoQuadroAnterior = "NONE";
 const sorteio = (min, max) => min + Math.random() * (max - min);
 
 function soltarConfete(x, y, vx, vy){
-  if (confetes.length >= MAX_CONFETES) return;
+  if (confetes.length >= tetoParticulas(MAX_CONFETES)) return;
   const base = Math.max(6, Math.min(L, A) * 0.019);
   const serpentina = Math.random() < 0.22;    // uns são tirinhas compridas
   confetes.push({
@@ -1174,7 +1379,7 @@ function emitirParticulas(mao, t, dt){
     sobraChama += dt * 115;
     while (sobraChama >= 1){
       sobraChama--;
-      if (chamas.length >= MAX_CHAMAS) break;
+      if (chamas.length >= tetoParticulas(MAX_CHAMAS)) break;
       const faisca = Math.random() < 0.16;
       const vida = faisca ? sorteio(0.6, 1.15) : sorteio(0.4, 0.85);
       chamas.push({
@@ -1210,6 +1415,454 @@ function desenharEsqueleto(m){
   ctx.restore();
 }
 
+/* =====================================================================
+   CÂMERA GESTUAL — a RETRO CAM do segundo vídeo
+   ---------------------------------------------------------------------
+   Este modo mora separado dos Gestos de propósito: lá a palma aberta
+   é o HUD e o indicador é o foguinho; aqui a palma segurada troca de
+   submodo e o indicador desenha. Um seletor acima do vídeo decide
+   qual mundo está valendo, e a emoção facial atravessa os dois.
+
+   Submodo CAMERA:  duas mãos em "L" formam a moldura, o miolo vira
+                    preto e branco, a contagem 3-2-1 dispara sozinha
+                    e a foto recortada cai na fileira de miniaturas.
+   Submodo DESENHO: o indicador é a caneta (air canvas); o desenho
+                    fica na tela até o punho segurado ou o botão limpar.
+   ===================================================================== */
+function emCameraGestual(){
+  // Na prévia, quem manda é a fase do ciclo: ela mostra os gestos
+  // antigos e depois entra sozinha na moldura e no desenho.
+  return estado.modo === "previa" ? estado.previaFase !== "gestos"
+                                  : estado.modoUI === "camera";
+}
+function submodoAtual(){
+  if (estado.modo === "previa" && estado.previaFase !== "gestos")
+    return estado.previaFase === "desenho" ? "DESENHO" : "CAMERA";
+  return estado.submodo;
+}
+function mostrarAviso(texto, t){ estado.aviso = { texto, ate: t + 1.4 }; }
+
+// [frame-inicio]  (marcas pra testar o reconhecimento fora da página)
+/* Quais dedos estão estendidos, com a mesma régua do reconhecerGesto:
+   a ponta bem mais longe do pulso que a articulação do meio. */
+function dedosEstendidos(p){
+  const estendido = (ponta, meio) =>
+    dist(p[ponta], p[0]) > dist(p[meio], p[0]) * 1.08;
+  return {
+    indicador: estendido(8, 6),
+    medio:     estendido(12, 10),
+    anelar:    estendido(16, 14),
+    mindinho:  estendido(20, 18),
+  };
+}
+
+/* Uma mão em "L": indicador de pé, polegar deitado e afastado, o
+   resto dobrado. As regras têm tolerância de propósito — mão de
+   verdade nunca faz o L de livro, e exigir perfeição só faz a pessoa
+   ficar pescando o gesto na frente da câmera:
+   - até UM dos três dedos dobrados pode escapar estendido;
+   - o polegar não precisa estar perfeitamente horizontal, só longe
+     da base do indicador e longe da ponta dele (é essa segunda
+     distância que separa o L da pinça e do indicador sozinho, onde
+     o polegar fica encostado ou deitado por cima dos dedos);
+   - a ponta do indicador precisa estar acima da base dele e acima
+     do polegar, senão não é um L, é uma mão qualquer deitada. */
+function ehMaoEmL(p){
+  const tamanhoMao = dist(p[0], p[9]) || 0.001;
+  const d = dedosEstendidos(p);
+  const dobradosQueEscaparam = [d.medio, d.anelar, d.mindinho].filter(Boolean).length;
+  return d.indicador
+    && dobradosQueEscaparam <= 1
+    && p[8].y < p[5].y - tamanhoMao * 0.15
+    && p[8].y < p[4].y
+    && dist(p[4], p[5]) > tamanhoMao * 0.45
+    && dist(p[4], p[8]) > tamanhoMao * 0.75;
+}
+
+/* A moldura só existe com as DUAS mãos em L. O retângulo é a caixa que
+   abraça as quatro pontas (indicador + polegar de cada mão), então
+   ele acompanha o ajuste em tempo real: afastou as mãos, a foto
+   cresceu. Os mínimos de largura/altura evitam que duas mãos quase
+   encostadas virem uma foto do tamanho de um selo. */
+function reconhecerFrame(maos){
+  if (!maos || maos.length < 2) return null;
+  const [a, b] = maos;
+  if (!ehMaoEmL(a) || !ehMaoEmL(b)) return null;
+  const pontas = [a[8], a[4], b[8], b[4]];
+  const r = {
+    x1: Math.min(...pontas.map(p => p.x)), x2: Math.max(...pontas.map(p => p.x)),
+    y1: Math.min(...pontas.map(p => p.y)), y2: Math.max(...pontas.map(p => p.y)),
+  };
+  if (r.x2 - r.x1 < 0.12 || r.y2 - r.y1 < 0.10) return null;
+  // Pulsos colados também não são moldura: dois "L" um em cima do
+  // outro até desenham um retângulo, mas ninguém fotografa assim.
+  if (dist(a[0], b[0]) < 0.14) return null;
+  return r;
+}
+// [frame-fim]
+
+function retanguloPixels(r){
+  const a = projetar({ x: r.x1, y: r.y1 }), b = projetar({ x: r.x2, y: r.y2 });
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y),
+           l: Math.abs(b.x - a.x), a: Math.abs(b.y - a.y) };
+}
+function contagemAtual(t){
+  if (estado.contagemInicio === null) return null;
+  const passo = Math.floor((t - estado.contagemInicio) / 0.8);  // 0,8s por número
+  return passo >= 3 ? null : 3 - passo;
+}
+
+/* O miolo em preto e branco, o efeito marcante do vídeo: a mesma
+   região do vídeo é redesenhada por cima, recortada no retângulo e
+   com grayscale + contraste. Fora da moldura tudo continua colorido.
+   Na prévia não há vídeo, então quem é redesenhado em P&B é o rosto
+   sintético, sobre um fundo cinza. */
+function desenharMioloPB(r, t){
+  ctx.save();
+  ctx.beginPath(); ctx.rect(r.x, r.y, r.l, r.a); ctx.clip();
+  if (estado.modo === "camera" && video.videoWidth){
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const escala = Math.max(L / vw, A / vh);
+    const dw = vw * escala, dh = vh * escala;
+    ctx.filter = "grayscale(1) contrast(1.28) brightness(1.05)";
+    ctx.translate((L - dw) / 2 + dw, (A - dh) / 2);
+    ctx.scale(-1, 1);   // o mesmo espelho do vídeo exibido
+    ctx.drawImage(video, 0, 0, dw, dh);
+  } else {
+    ctx.fillStyle = "#15191d"; ctx.fillRect(r.x, r.y, r.l, r.a);
+    ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = r.x % 44; x < L; x += 44){ ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.a); }
+    for (let y = r.y % 44; y < A; y += 44){ ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.l, y); }
+    ctx.stroke();
+    if (estado.previaRosto && estado.emocaoLigada){
+      ctx.filter = "grayscale(1) contrast(1.25) brightness(1.35)";
+      desenharRostoPrevia(t);
+    }
+  }
+  ctx.filter = "none";
+  ctx.restore();
+}
+
+/* A moldura em si: borda fina, colchetes reforçados nos cantos, pontos
+   ciano, grade de terços e o rótulo. No "1" da contagem tudo que era
+   amarelo vira magenta, igual ao vídeo. */
+function desenharMoldura(t){
+  if (!estado.frame) return;
+  const r = retanguloPixels(estado.frame);
+  const numero = contagemAtual(t);
+  const cor = numero === 1 ? "#ff2ea6" : "#ffd21f";
+  desenharMioloPB(r, t);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 6;
+  // grade de terços, fina e ciano
+  ctx.strokeStyle = "rgba(34,211,238,.55)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const f of [1/3, 2/3]){
+    ctx.moveTo(r.x + r.l * f, r.y); ctx.lineTo(r.x + r.l * f, r.y + r.a);
+    ctx.moveTo(r.x, r.y + r.a * f); ctx.lineTo(r.x + r.l, r.y + r.a * f);
+  }
+  ctx.stroke();
+  // borda fina
+  ctx.strokeStyle = cor; ctx.lineWidth = 2;
+  ctx.strokeRect(r.x, r.y, r.l, r.a);
+  // cantos em "L" reforçados
+  const c = Math.min(30, r.l * 0.2, r.a * 0.2);
+  ctx.lineWidth = 5; ctx.lineCap = "square";
+  ctx.beginPath();
+  for (const [x, y, sx, sy] of [[r.x, r.y, 1, 1], [r.x + r.l, r.y, -1, 1],
+                                [r.x + r.l, r.y + r.a, -1, -1], [r.x, r.y + r.a, 1, -1]]){
+    ctx.moveTo(x + c * sx, y); ctx.lineTo(x, y); ctx.lineTo(x, y + c * sy);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // pontos ciano nos quatro cantos
+  ctx.fillStyle = "#22d3ee"; ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 9;
+  for (const [x, y] of [[r.x, r.y], [r.x + r.l, r.y], [r.x + r.l, r.y + r.a], [r.x, r.y + r.a]]){
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // rótulo acima do canto superior esquerdo (desce pra dentro se faltar teto)
+  const rotulo = estado.frameBloqueado ? "FOTO CAPTURADA" : "MODO CAPTURA";
+  ctx.font = '700 13px "JetBrains Mono", monospace';
+  const lr = ctx.measureText(rotulo).width + 18;
+  const ry = r.y - 30 < 40 ? r.y + 8 : r.y - 30;
+  ctx.fillStyle = "rgba(3,8,12,.85)";
+  retanguloArredondado(r.x, ry, lr, 22, 5); ctx.fill();
+  ctx.fillStyle = cor;
+  ctx.fillText(rotulo, r.x + 9, ry + 15);
+
+  // a contagem, grandona no centro, com um pulso a cada número
+  if (numero !== null){
+    const dentro = ((t - estado.contagemInicio) % 0.8) / 0.8;
+    const fonte = Math.min(r.a * 0.55, 130) * (1.14 - dentro * 0.14);
+    ctx.font = `800 ${fonte}px Archivo, system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = cor; ctx.shadowBlur = 26;
+    ctx.fillStyle = cor;
+    ctx.fillText(String(numero), r.x + r.l / 2, r.y + r.a / 2);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+    ctx.strokeText(String(numero), r.x + r.l / 2, r.y + r.a / 2);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  }
+  ctx.restore();
+}
+
+/* A máquina de estados da moldura, rodada a cada quadro:
+   apareceu → suaviza e mede a estabilidade → 0,6s paradinha começa o
+   3-2-1 (mexer depois disso não cancela, a moldura segue as mãos) →
+   fim da contagem captura e trava até a moldura ser desfeita, pra não
+   metralhar fotos. Sumiu por mais de 0,3s (a folga cobre a piscada do
+   modelo), tudo cancela e volta ao começo. */
+function atualizarMoldura(t){
+  if (estado.frameAlvo){
+    estado.frameVistoEm = t;
+    if (!estado.frame) estado.frame = { ...estado.frameAlvo };
+    else for (const k of ["x1","y1","x2","y2"])
+      estado.frame[k] += (estado.frameAlvo[k] - estado.frame[k]) * 0.35;
+  }
+  if (!estado.frame) return;
+  if (t - estado.frameVistoEm > 0.3){
+    estado.frame = null; estado.frameAlvo = null; estado.frameAncora = null;
+    estado.frameEstavelDesde = null; estado.contagemInicio = null;
+    estado.frameBloqueado = false;
+    return;
+  }
+  if (estado.frameBloqueado || estado.contagemInicio !== null){
+    if (estado.contagemInicio !== null && t - estado.contagemInicio >= 2.4){
+      estado.contagemInicio = null;
+      estado.frameBloqueado = true;
+      estado.flashEm = t;
+      if (estado.modo === "camera") capturarFoto(estado.frame);
+      else mostrarAviso("FOTO CAPTURADA · PRÉVIA", t);
+    }
+    return;
+  }
+  // Estável é centro E tamanho parados: abrir as mãos em simetria não
+  // mexe no centro, mas ainda é ajuste, não pose pra foto.
+  const centro = { x: (estado.frame.x1 + estado.frame.x2) / 2,
+                   y: (estado.frame.y1 + estado.frame.y2) / 2,
+                   l: estado.frame.x2 - estado.frame.x1,
+                   a: estado.frame.y2 - estado.frame.y1 };
+  const mexeu = !estado.frameAncora
+    || dist(centro, estado.frameAncora)
+       + Math.abs(centro.l - estado.frameAncora.l)
+       + Math.abs(centro.a - estado.frameAncora.a) > 0.03;
+  if (mexeu){
+    estado.frameAncora = centro;
+    estado.frameEstavelDesde = t;
+  } else if (t - estado.frameEstavelDesde >= 0.6){
+    estado.contagemInicio = t;
+  }
+}
+
+/* A captura: recorta a região da moldura do frame atual (ou o quadro
+   inteiro, no botão), espelhada como você estava vendo e já com o
+   preto e branco de contraste aplicado. A foto vira uma miniatura com
+   baixar (PNG) e apagar — tudo na memória da página, nada é enviado. */
+function capturarFoto(retangulo){
+  const saida = document.createElement("canvas");
+  const g = saida.getContext("2d");
+  if (estado.modo === "camera" && video.videoWidth){
+    const r = retangulo || { x1: 0, y1: 0, x2: 1, y2: 1 };
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const sx = Math.max(0, r.x1 * vw), sy = Math.max(0, r.y1 * vh);
+    const sw = Math.min(vw - sx, (r.x2 - r.x1) * vw);
+    const sh = Math.min(vh - sy, (r.y2 - r.y1) * vh);
+    if (sw < 8 || sh < 8) return;
+    saida.width = Math.round(sw); saida.height = Math.round(sh);
+    g.filter = "grayscale(1) contrast(1.28) brightness(1.05)";
+    g.translate(saida.width, 0); g.scale(-1, 1);   // espelhada, como exibida
+    g.drawImage(video, sx, sy, sw, sh, 0, 0, saida.width, saida.height);
+  } else if (estado.modo === "previa"){
+    // Na prévia o "frame" é o próprio canvas dos efeitos — a foto sai
+    // com a mesma cara, pra dar pra testar miniatura e download.
+    saida.width = canvas.width; saida.height = canvas.height;
+    g.fillStyle = "#0a1016"; g.fillRect(0, 0, saida.width, saida.height);
+    g.filter = "grayscale(1) contrast(1.2)";
+    g.drawImage(canvas, 0, 0);
+  } else {
+    $("underHint").textContent = "// ligue a câmera (ou abra a prévia) pra tirar a primeira foto";
+    return;
+  }
+  estado.fotos++;
+  estado.flashEm = (estado.tempoQuadro || performance.now() / 1000);
+  const numero = estado.fotos;
+  const figura = document.createElement("figure");
+  figura.className = "foto";
+  const img = document.createElement("img");
+  img.src = saida.toDataURL("image/png");
+  img.alt = "Foto " + numero + " capturada pela câmera gestual, em preto e branco";
+  const legenda = document.createElement("figcaption");
+  const baixar = document.createElement("a");
+  baixar.href = img.src;
+  baixar.download = "retro-cam-foto-" + numero + ".png";
+  baixar.textContent = "Baixar PNG";
+  const apagar = document.createElement("button");
+  apagar.type = "button"; apagar.textContent = "Apagar";
+  apagar.addEventListener("click", () => {
+    figura.remove();
+    if (!$("fotos").children.length) $("galeria").hidden = true;
+  });
+  legenda.innerHTML = "<span>FOTO " + numero + "</span><span class='sp'></span>";
+  legenda.append(baixar, apagar);
+  figura.append(img, legenda);
+  $("fotos").prepend(figura);
+  $("galeria").hidden = false;
+  $("galeriaConta").textContent = "· " + numero;
+}
+
+/* --- Desenho no ar -------------------------------------------------
+   Os traços são guardados como pontos em 0-1 do palco, não como
+   pixels de um canvas: assim o desenho sobrevive a girar o celular,
+   redimensionar a janela e trocar de submodo. Só some ao limpar. */
+function tracosAtivos(){ return estado.modo === "previa" ? estado.tracosPrevia : estado.tracos; }
+function registrarTraco(mao){
+  const desenhando = emCameraGestual() && submodoAtual() === "DESENHO"
+    && estado.maoPresente && estado.gesto === "INDEX_UP" && mao;
+  if (!desenhando){ estado.tracoAtual = null; return; }   // levantou a caneta
+  const ponto = { x: mao[8].x / L, y: mao[8].y / A };
+  if (!estado.tracoAtual){
+    estado.tracoAtual = { cor: estado.corTraco, pontos: [ponto] };
+    tracosAtivos().push(estado.tracoAtual);
+    return;
+  }
+  const ultimo = estado.tracoAtual.pontos[estado.tracoAtual.pontos.length - 1];
+  if (dist(ponto, ultimo) > 0.0025) estado.tracoAtual.pontos.push(ponto);
+}
+function desenharTracos(){
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const traco of tracosAtivos()){
+    if (traco.pontos.length < 2) continue;
+    ctx.strokeStyle = traco.cor; ctx.lineWidth = 4;
+    ctx.shadowColor = traco.cor; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    traco.pontos.forEach((p, i) =>
+      i ? ctx.lineTo(p.x * L, p.y * A) : ctx.moveTo(p.x * L, p.y * A));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+/* A caneta: anel ao redor da ponta do indicador + "DESENHANDO". */
+function desenharCaneta(mao, t){
+  if (!mao || estado.gesto !== "INDEX_UP") return;
+  const p = mao[8];
+  ctx.save();
+  ctx.strokeStyle = estado.corTraco; ctx.lineWidth = 2.5;
+  ctx.shadowColor = estado.corTraco; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 16 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.font = '700 12px "JetBrains Mono", monospace';
+  const texto = "DESENHANDO";
+  const lt = ctx.measureText(texto).width + 16;
+  const x = Math.max(6, Math.min(p.x - lt / 2, L - lt - 6));
+  const y = p.y - 52 < 40 ? p.y + 26 : p.y - 52;
+  ctx.fillStyle = "rgba(3,8,12,.85)";
+  retanguloArredondado(x, y, lt, 21, 5); ctx.fill();
+  ctx.fillStyle = estado.corTraco;
+  ctx.fillText(texto, x + 8, y + 14.5);
+  ctx.restore();
+}
+
+/* --- Segurar pra confirmar: SWAP (palma) e limpar (punho) ---------
+   Nenhuma das duas ações dispara no primeiro frame do gesto, porque
+   palma e punho aparecem no caminho de qualquer outro gesto. Segurar
+   enche um anel; soltar antes de encher cancela. Depois de disparar,
+   o gesto precisa ser desfeito uma vez pra poder disparar de novo. */
+function trocarSubmodo(novo, t){
+  estado.submodo = novo;
+  estado.frame = null; estado.frameAlvo = null; estado.contagemInicio = null;
+  estado.frameBloqueado = false; estado.frameAncora = null; estado.tracoAtual = null;
+  $("subCamera").setAttribute("aria-pressed", String(novo === "CAMERA"));
+  $("subDesenho").setAttribute("aria-pressed", String(novo === "DESENHO"));
+  if (t !== undefined) mostrarAviso(novo === "CAMERA" ? "CAMERA · MOLDURA" : "DESENHO · NO AR", t);
+}
+function atualizarSeguradas(t){
+  const gestual = emCameraGestual() && estado.modo !== "previa";
+  // SWAP: palma aberta por ~1s (fora da moldura, que tem prioridade)
+  if (gestual && estado.maoPresente && estado.gesto === "OPEN_PALM" && !estado.frame){
+    if (!estado.swapBloqueado){
+      if (estado.palmaDesde === null) estado.palmaDesde = t;
+      estado.swapProgresso = Math.min(1, (t - estado.palmaDesde) / 1.0);
+      if (estado.swapProgresso >= 1){
+        trocarSubmodo(estado.submodo === "CAMERA" ? "DESENHO" : "CAMERA", t);
+        estado.swapBloqueado = true;
+        estado.palmaDesde = null; estado.swapProgresso = 0;
+      }
+    }
+  } else {
+    estado.palmaDesde = null; estado.swapProgresso = 0;
+    if (estado.gesto !== "OPEN_PALM") estado.swapBloqueado = false;
+  }
+  // Limpar: punho fechado por ~0,8s, só no submodo desenho
+  if (gestual && submodoAtual() === "DESENHO" && estado.maoPresente && estado.gesto === "FIST"){
+    if (!estado.punhoBloqueado){
+      if (estado.punhoDesde === null) estado.punhoDesde = t;
+      estado.punhoProgresso = Math.min(1, (t - estado.punhoDesde) / 0.8);
+      if (estado.punhoProgresso >= 1){
+        estado.tracos = []; estado.tracoAtual = null;
+        mostrarAviso("DESENHO LIMPO", t);
+        estado.punhoBloqueado = true;
+        estado.punhoDesde = null; estado.punhoProgresso = 0;
+      }
+    }
+  } else {
+    estado.punhoDesde = null; estado.punhoProgresso = 0;
+    if (estado.gesto !== "FIST") estado.punhoBloqueado = false;
+  }
+}
+function anelProgresso(c, r, progresso, rotulo, cor){
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke();
+  const grad = ctx.createLinearGradient(c.x - r, c.y - r, c.x + r, c.y + r);
+  grad.addColorStop(0, "#ffd21f"); grad.addColorStop(1, cor);
+  ctx.strokeStyle = grad; ctx.shadowColor = cor; ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, r, -Math.PI / 2, -Math.PI / 2 + progresso * Math.PI * 2);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.font = '700 13px "JetBrains Mono", monospace';
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(3,8,12,.85)";
+  const lt = ctx.measureText(rotulo).width + 18;
+  retanguloArredondado(c.x - lt / 2, c.y + r + 10, lt, 22, 5); ctx.fill();
+  ctx.fillStyle = cor;
+  ctx.fillText(rotulo, c.x, c.y + r + 25);
+  ctx.textAlign = "left";
+  ctx.restore();
+}
+
+/* Flash da captura e o aviso breve no centro (troca de submodo etc.). */
+function desenharFlashEAviso(t){
+  const idadeFlash = t - estado.flashEm;
+  if (idadeFlash >= 0 && idadeFlash < 0.35){
+    ctx.fillStyle = `rgba(255,255,255,${0.92 * (1 - idadeFlash / 0.35)})`;
+    ctx.fillRect(0, 0, L, A);
+  }
+  if (estado.aviso && t < estado.aviso.ate){
+    const restante = estado.aviso.ate - t;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, restante / 0.3);
+    ctx.font = '700 15px "JetBrains Mono", monospace';
+    const lt = ctx.measureText(estado.aviso.texto).width + 36;
+    ctx.fillStyle = "rgba(3,8,12,.88)";
+    retanguloArredondado(L / 2 - lt / 2, A / 2 - 20, lt, 40, 9); ctx.fill();
+    ctx.strokeStyle = "rgba(255,210,31,.6)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = "#ffd21f"; ctx.textAlign = "center";
+    ctx.fillText(estado.aviso.texto, L / 2, A / 2 + 5.5);
+    ctx.textAlign = "left";
+    ctx.restore();
+  }
+}
+
 /* ---------------------------------------------------------------------
    Loop de desenho: roda na taxa da tela, independente do modelo.
    É ele que suaviza os pontos (interpolação até o alvo), gira os
@@ -1219,6 +1872,7 @@ let ultimoQuadro = 0;
 function desenhar(agora){
   requestAnimationFrame(desenhar);
   const t = agora / 1000;
+  estado.tempoQuadro = t;   // o relógio único de contagem, flash e avisos
   // dt = segundos desde o quadro passado, com teto pra aba que ficou
   // em segundo plano não teleportar as partículas ao voltar
   const dt = ultimoQuadro ? Math.min(0.05, t - ultimoQuadro) : 0.016;
@@ -1236,6 +1890,14 @@ function desenhar(agora){
       p.y += (estado.alvo[i].y - p.y) * 0.4;
     });
   }
+  // A segunda mão (câmera gestual) desliza do mesmo jeito. Se o número
+  // de mãos mudou, recomeça do cru — melhor que uma mão voando até a outra.
+  if (estado.maos.length !== estado.maosAlvo.length)
+    estado.maos = estado.maosAlvo.map(m => m.map(p => ({ ...p })));
+  else estado.maos.forEach((m, i) => m.forEach((p, j) => {
+    p.x += (estado.maosAlvo[i][j].x - p.x) * 0.4;
+    p.y += (estado.maosAlvo[i][j].y - p.y) * 0.4;
+  }));
   estado.confianca += (estado.confiancaAlvo - estado.confianca) * 0.08;
 
   // Fade: o efeito do gesto atual acende, os outros apagam.
@@ -1257,23 +1919,52 @@ function desenhar(agora){
   estado.emocaoConf += (estado.emocaoConfAlvo - estado.emocaoConf) * 0.07;
 
   const mao = (estado.pontos && estado.maoPresente) ? estado.pontos.map(projetar) : null;
-  emitirParticulas(mao, t, dt);
+  const gestual = emCameraGestual();
+  // Confete e foguinho são do modo Gestos; na câmera gestual a palma e
+  // o indicador têm outro emprego, então as torneiras ficam fechadas.
+  emitirParticulas(gestual ? null : mao, t, dt);
+  if (gestual){
+    if (submodoAtual() === "CAMERA") atualizarMoldura(t);
+    registrarTraco(mao);
+    atualizarSeguradas(t);
+  }
 
   // Camada de fundo: os confetes caem atrás de você, então entram antes
   // de qualquer efeito, do esqueleto e (por serem canvas) dos textos
   desenharConfetes(dt, t);
 
-  // Depois o rosto: na prévia, o rosto estilizado; nos dois modos, a
-  // caixa branca com o rótulo. A mão vem por cima, porque é ela que
-  // você está mexendo na frente de tudo.
+  // Depois o rosto da prévia. A caixa branca vem mais adiante, por cima
+  // da moldura em P&B — a emoção continua legível nos dois modos.
   if (estado.modo === "previa" && estado.emocaoLigada && estado.previaRosto)
     desenharRostoPrevia(t);
+
+  if (gestual){
+    // O desenho fica por baixo da moldura: entrar em CAMERA não apaga
+    // nada, só a foto em P&B cobre o pedaço que está dentro dela.
+    desenharTracos();
+    if (submodoAtual() === "CAMERA") desenharMoldura(t);
+  }
   desenharCaixaEmocao();
 
-  if (mao){
+  if (mao && !gestual){
     for (const [nome, alfa] of Object.entries(estado.opacidade))
       if (alfa > 0.02 && EFEITOS[nome]) EFEITOS[nome](mao, t, Math.min(alfa, 1));
     desenharEsqueleto(mao);
+  }
+  if (gestual){
+    // As duas mãos ganham esqueleto aqui — é vendo os pontos que a
+    // pessoa acerta o "L". Fora da moldura, volta a ser a principal.
+    const maosPx = estado.maos.length > 1
+      ? estado.maos.map(m => m.map(projetar))
+      : (mao ? [mao] : []);
+    for (const m of maosPx) desenharEsqueleto(m);
+    if (submodoAtual() === "DESENHO") desenharCaneta(mao, t);
+    if (mao && estado.swapProgresso > 0)
+      anelProgresso(centroDaMao(mao), Math.max(52, raioDaMao(mao, centroDaMao(mao)) * 0.72),
+                    estado.swapProgresso, "SWAP", "#c084fc");
+    if (mao && estado.punhoProgresso > 0)
+      anelProgresso(centroDaMao(mao), 56, estado.punhoProgresso, "LIMPAR", "#ff2ea6");
+    desenharFlashEAviso(t);
   }
 
   // Por último, o fogo: ele está aceso na ponta do dedo, na sua frente.
@@ -1282,9 +1973,28 @@ function desenhar(agora){
 }
 requestAnimationFrame(desenhar);
 
+/* Qualidade adaptativa da mão: se o FPS real ficar abaixo de 18 por
+   três segundos seguidos (depois de 4s de aquecimento, pra não julgar
+   a partida), o modelo desce pra complexidade 0 — uma vez só, sem
+   ficar oscilando entre os dois. 18 é o ponto onde o gesto começa a
+   parecer atrasado; acima disso, precisão vale mais que folga. */
+let tempoFraco = 0;
+function vigiarQualidade(){
+  if (estado.modo !== "camera" || estado.complexidade !== 1 || !estado.hands) return;
+  if (performance.now() - estado.cameraDesde < 4000) return;
+  tempoFraco = (estado.fps > 0 && estado.fps < 18) ? tempoFraco + 0.16 : 0;
+  if (tempoFraco >= 3){
+    estado.complexidade = 0;
+    tempoFraco = 0;
+    estado.hands.setOptions(opcoesMaos(0));
+    $("statusText").textContent = "Câmera ligada · qualidade ajustada para manter o FPS";
+  }
+}
+
 /* Leituras de texto (gesture / fps / mão) — atualizadas à parte,
    6x por segundo, pra não forçar o DOM a cada frame. */
 setInterval(() => {
+  vigiarQualidade();
   $("gestureOut").textContent = estado.maoPresente ? estado.gesto : "NONE";
   $("gestureBox").classList.toggle("pinch", estado.maoPresente && estado.gesto === "PINCH");
   $("gestureBox").classList.toggle("thumb", estado.maoPresente && estado.gesto === "THUMB_UP");
@@ -1292,21 +2002,77 @@ setInterval(() => {
   $("fpsOut").textContent = estado.modo === "parado" ? "--" : String(Math.round(estado.fps));
   $("handOut").innerHTML = estado.modo === "parado" ? "—"
     : estado.maoPresente ? '<span class="ok">DETECTED</span>' : "SEARCHING";
-  $("cardOpen").classList.toggle("active", estado.maoPresente && estado.gesto === "OPEN_PALM");
-  $("cardPinch").classList.toggle("active", estado.maoPresente && estado.gesto === "PINCH");
-  $("cardThumb").classList.toggle("active", estado.maoPresente && estado.gesto === "THUMB_UP");
-  $("cardIndex").classList.toggle("active", estado.maoPresente && estado.gesto === "INDEX_UP");
+  $("cardOpen").classList.toggle("active", !emCameraGestual() && estado.maoPresente && estado.gesto === "OPEN_PALM");
+  $("cardPinch").classList.toggle("active", !emCameraGestual() && estado.maoPresente && estado.gesto === "PINCH");
+  $("cardThumb").classList.toggle("active", !emCameraGestual() && estado.maoPresente && estado.gesto === "THUMB_UP");
+  $("cardIndex").classList.toggle("active", !emCameraGestual() && estado.maoPresente && estado.gesto === "INDEX_UP");
   const rostoNaTela = estado.rostoPresente && estado.emocaoLigada && estado.modo !== "parado";
   $("cardEmocao").classList.toggle("active", rostoNaTela);
   $("emocaoCode").textContent = rostoNaTela
     ? "FACE · " + estado.emocao.toUpperCase() + " " + Math.round(estado.emocaoConf) + "%"
     : "FACE · EMOÇÃO";
+
+  // Interface RETRO CAM: relógio de verdade, FPS medido, contador de
+  // fotos e a linha de status colorida que segue a ação.
+  const gestual = emCameraGestual() && estado.modo !== "parado";
+  stage.classList.toggle("retro-on", gestual);
+  if (gestual){
+    const agora = new Date();
+    const dois = n => String(n).padStart(2, "0");
+    $("retroData").textContent =
+      `${dois(agora.getDate())}/${dois(agora.getMonth() + 1)}/${agora.getFullYear()} ` +
+      `${dois(agora.getHours())}:${dois(agora.getMinutes())}:${dois(agora.getSeconds())}`;
+    const sub = submodoAtual();
+    $("retroRodape").innerHTML =
+      `CAMERA<span class="sep">|</span><b>${sub}</b><span class="sep">|</span>` +
+      `FPS ${Math.round(estado.fps)}<span class="sep">|</span>FOTO ${estado.fotos}`;
+    const t = (estado.tempoQuadro || performance.now() / 1000);
+    const numero = contagemAtual(t);
+    const status = $("retroStatus");
+    let texto, cor;
+    if (estado.swapProgresso > 0){ texto = "SWAP · SEGURE A PALMA"; cor = "#c084fc"; }
+    else if (estado.punhoProgresso > 0){ texto = "LIMPANDO O DESENHO"; cor = "#ff2ea6"; }
+    else if (sub === "DESENHO"){
+      const desenhando = estado.maoPresente && estado.gesto === "INDEX_UP";
+      texto = desenhando ? "DESENHANDO" : "DESENHO · INDICADOR PRA CIMA";
+      cor = "#22d3ee";
+    } else if (numero !== null){
+      texto = "MODO CAPTURA · " + numero; cor = numero === 1 ? "#ff2ea6" : "#ffd21f";
+    } else if (estado.frame){
+      texto = estado.frameBloqueado ? "FOTO CAPTURADA · DESFAÇA A MOLDURA" : "MODO CAPTURA";
+      cor = "#ffd21f";
+    } else { texto = "MODO CAPTURA · MOLDURA COM AS DUAS MÃOS"; cor = "#ffd21f"; }
+    status.textContent = texto;
+    status.style.color = cor;
+  }
+  $("cardFrame").classList.toggle("active", gestual && !!estado.frame);
+  $("cardContagem").classList.toggle("active",
+    gestual && contagemAtual((estado.tempoQuadro || performance.now() / 1000)) !== null);
+  $("cardDesenho").classList.toggle("active",
+    gestual && submodoAtual() === "DESENHO" && estado.gesto === "INDEX_UP");
+  $("cardSwap").classList.toggle("active", gestual && estado.swapProgresso > 0);
 }, 160);
 
 /* =====================================================================
    CÂMERA + MEDIAPIPE
    ===================================================================== */
 let carimbos = [];   // horários dos últimos frames processados, pro FPS real
+
+/* A entrada dos modelos é menor que a exibição. O vídeo na tela e a
+   foto da RETRO CAM continuam nos 1280x720 bons, mas o Hands e o
+   FaceMesh recebem uma cópia de 640x360: é um quarto dos pixels pra
+   rede neural mastigar, e como os landmarks voltam normalizados
+   (0-1), os overlays caem no mesmo lugar de sempre. O canvas é um
+   só, reutilizado — alocar um novo por frame viraria lixo pro
+   coletor bem no caminho quente. */
+const frameReduzido = document.createElement("canvas");
+frameReduzido.width = 640; frameReduzido.height = 360;
+const ctxReduzido = frameReduzido.getContext("2d");
+function frameParaModelo(){
+  if (!video.videoWidth) return video;
+  ctxReduzido.drawImage(video, 0, 0, 640, 360);
+  return frameReduzido;
+}
 /* Os dois modelos contam aqui: cada resultado — da mão ou do rosto —
    é um frame da câmera que foi processado de verdade, então o FPS da
    tela continua sendo o ritmo real, mesmo com a alternância. */
@@ -1319,9 +2085,19 @@ function contarFrame(){
 function aoReceberResultado(res){
   contarFrame();
 
-  const mao = res.multiHandLandmarks && res.multiHandLandmarks[0];
+  const maos = (res.multiHandLandmarks || []).map(m => m.map(p => ({ x: p.x, y: p.y })));
+  // O MediaPipe não garante a ordem das duas mãos entre um frame e
+  // outro. Casar cada mão nova com a mais próxima da leitura passada
+  // evita os esqueletos trocarem de lugar no meio da moldura.
+  if (maos.length === 2 && estado.maosAlvo.length === 2){
+    const direto = dist(maos[0][0], estado.maosAlvo[0][0]) + dist(maos[1][0], estado.maosAlvo[1][0]);
+    const cruzado = dist(maos[0][0], estado.maosAlvo[1][0]) + dist(maos[1][0], estado.maosAlvo[0][0]);
+    if (cruzado < direto) maos.reverse();
+  }
+  estado.maosAlvo = maos;
+  const mao = maos[0];   // a principal: é ela que os gestos leem, nos dois modos
   if (mao){
-    estado.alvo = mao.map(p => ({ x: p.x, y: p.y }));
+    estado.alvo = mao;
     estado.maoPresente = true;
     confirmarGesto(reconhecerGesto(estado.alvo));
   } else {
@@ -1329,6 +2105,9 @@ function aoReceberResultado(res){
     estado.gesto = "NONE"; candidato = "NONE"; sequencia = 0;
     estado.pontos = null; estado.alvo = null;   // evita a mão "voar" ao voltar
   }
+  // A moldura só é procurada onde ela tem função: câmera gestual, CAMERA.
+  estado.frameAlvo = (estado.modoUI === "camera" && estado.submodo === "CAMERA")
+    ? reconhecerFrame(maos) : null;
 }
 
 function aoReceberRosto(res){
@@ -1364,7 +2143,7 @@ async function prepararRosto(){
     estado.faceMesh = faceMesh;
   }
   // Primeiro frame de aquecimento, igual ao da mão: baixa os pesos.
-  await estado.faceMesh.send({ image: video });
+  await estado.faceMesh.send({ image: frameParaModelo() });
   estado.faceMeshPronto = true;
   return estado.faceMesh;
 }
@@ -1380,6 +2159,14 @@ function emocaoIndisponivel(){
   $("btnEmocaoTexto").textContent = "Emoção facial: indisponível";
 }
 
+function opcoesMaos(complexidade){
+  return {
+    maxNumHands: 2,               // 2 mãos: a moldura da câmera gestual precisa das duas
+    modelComplexity: complexidade, // 0 é mais leve, 1 é mais preciso
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6,
+  };
+}
 async function prepararModelo(){
   if (estado.hands) return estado.hands;
   if (typeof Hands === "undefined")
@@ -1388,12 +2175,11 @@ async function prepararModelo(){
     // Os arquivos do modelo (WASM + pesos) vêm do mesmo CDN do script.
     locateFile: arquivo => "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + arquivo,
   });
-  hands.setOptions({
-    maxNumHands: 1,               // 1 mão = mais rápido; sobe pra 2 quando quiser
-    modelComplexity: 1,           // 0 é mais leve, 1 é mais preciso
-    minDetectionConfidence: 0.6,
-    minTrackingConfidence: 0.6,
-  });
+  // Celular/tablet (ponteiro grosso) já começa no modelo leve; o resto
+  // começa no preciso e só desce se o FPS provar que precisa — veja
+  // vigiarQualidade(), logo abaixo do loop de frames.
+  estado.complexidade = matchMedia("(pointer: coarse)").matches ? 0 : 1;
+  hands.setOptions(opcoesMaos(estado.complexidade));
   hands.onResults(aoReceberResultado);
   estado.hands = hands;
   return hands;
@@ -1402,22 +2188,22 @@ async function prepararModelo(){
 /* Manda frames pros modelos um de cada vez: só envia o próximo quando
    o anterior termina, então nunca acumula fila nem trava a página.
 
-   Mão e rosto se revezam, um frame pra cada. Rodar os dois no mesmo
-   frame dobraria o custo e o celular sentiria; revezando, cada modelo
-   lê metade do ritmo, mas o desenho suaviza por cima da última leitura
-   conhecida, então nem o HUD nem a caixa do rosto ficam aos pulos.
+   O rosto tem menos pressa que a mão: de cada três ciclos, dois são
+   da mão e um é do rosto (mão, mão, rosto). Gesto e moldura vivem de
+   resposta rápida; a caixa da emoção já desliza suavizada por cima da
+   última leitura, então um terço do ritmo não aparece na tela.
    Com a emoção desligada no botão, todos os frames voltam pra mão. */
-let vezDoRosto = false;
+let cicloModelos = 0;
 async function bombearFrames(){
   if (estado.modo !== "camera" || estado.processando) return;
   if (video.readyState >= 2){
     estado.processando = true;
     let paraRosto = false;
     if (estado.emocaoLigada && estado.faceMeshPronto){
-      paraRosto = vezDoRosto;
-      vezDoRosto = !vezDoRosto;
+      paraRosto = cicloModelos % 3 === 2;
+      cicloModelos++;
     }
-    try { await (paraRosto ? estado.faceMesh : estado.hands).send({ image: video }); }
+    try { await (paraRosto ? estado.faceMesh : estado.hands).send({ image: frameParaModelo() }); }
     catch (e) { /* frame perdido na troca de câmera: segue o baile */ }
     estado.processando = false;
   }
@@ -1458,7 +2244,7 @@ async function ligarCamera(){
     $("loadText").textContent = "> carregando modelo de mão (MediaPipe)…";
     await prepararModelo();
     // Primeiro frame de aquecimento: é ele que baixa os pesos do modelo.
-    await estado.hands.send({ image: video });
+    await estado.hands.send({ image: frameParaModelo() });
 
     if (estado.emocaoLigada && !estado.faceMeshPronto){
       $("loadText").textContent = "> carregando modelo de rosto (FaceMesh)…";
@@ -1467,9 +2253,11 @@ async function ligarCamera(){
     }
 
     estado.modo = "camera";
+    estado.cameraDesde = performance.now();
+    tempoFraco = 0;
     carimbos = [];
     marcarLigado("CAM 01", "Câmera ligada · rastreando");
-    $("underHint").textContent = "// palma = HUD · pinça = amarelo · joinha = confetes · indicador = foguinho · sorria pra caixa do rosto";
+    atualizarDica();
     bombearFrames();
   } catch (erro) {
     pararTudo(false);
@@ -1518,7 +2306,12 @@ function pararTudo(voltarInicio = true){
   for (const nome of Object.keys(estado.opacidade)) estado.opacidade[nome] = 0;
   confetes = []; chamas = [];
   estado.rostoPresente = false; estado.caixa = null; estado.caixaAlvo = null;
-  estado.rostoAlfa = 0; estado.previaRosto = null; vezDoRosto = false;
+  estado.rostoAlfa = 0; estado.previaRosto = null; cicloModelos = 0;
+  estado.maos = []; estado.maosAlvo = []; estado.frame = null; estado.frameAlvo = null;
+  estado.contagemInicio = null; estado.frameBloqueado = false; estado.frameAncora = null;
+  estado.tracoAtual = null; estado.tracosPrevia = []; estado.previaFase = "gestos";
+  estado.swapProgresso = 0; estado.punhoProgresso = 0; estado.aviso = null;
+  stage.classList.remove("retro-on");
   emocaoCandidata = "neutro"; emocaoSequencia = 0;
   sobraConfete = 0; sobraChama = 0; gestoNoQuadroAnterior = "NONE";
   if (estado.stream){ estado.stream.getTracks().forEach(t => t.stop()); estado.stream = null; }
@@ -1580,10 +2373,35 @@ let previaInicio = 0, previaFrames = [];
 function atualizarPrevia(t){
   if (!previaInicio) previaInicio = t;
   const s = t - previaInicio;
+  // O ciclo inteiro: os quatro gestos de sempre, depois a câmera
+  // gestual — moldura com contagem 3-2-1 e o desenho de um oval no ar.
+  const DUR_GESTOS = 3.6 * POSES_PREVIA.length, DUR_MOLDURA = 4.8, DUR_DESENHO = 4.4;
+  const noCiclo = s % (DUR_GESTOS + DUR_MOLDURA + DUR_DESENHO);
+  const fase = noCiclo < DUR_GESTOS ? "gestos"
+             : noCiclo < DUR_GESTOS + DUR_MOLDURA ? "moldura" : "desenho";
+  if (fase !== estado.previaFase){
+    estado.previaFase = fase;
+    estado.frame = null; estado.frameAlvo = null; estado.contagemInicio = null;
+    estado.frameBloqueado = false; estado.frameAncora = null; estado.tracoAtual = null;
+    estado.maos = []; estado.maosAlvo = []; estado.pontos = null;
+    confetes = []; chamas = [];
+    if (fase === "gestos") estado.tracosPrevia = [];
+  }
+  if (fase === "moldura"){
+    atualizarMolduraPrevia(noCiclo - DUR_GESTOS, s);
+    fecharQuadroPrevia(s);
+    return;
+  }
+  if (fase === "desenho"){
+    atualizarDesenhoPrevia(noCiclo - DUR_GESTOS - DUR_MOLDURA, s);
+    fecharQuadroPrevia(s);
+    return;
+  }
+  estado.maosAlvo = [];
   // Cada gesto segura 3s e a mão leva 0,6s pra virar o próximo:
   // palma → pinça → joinha (confetes) → indicador (fogo) → palma…
   const SEGURAR = 3, TROCAR = 0.6, PASSO = SEGURAR + TROCAR;
-  const ciclo = s % (PASSO * POSES_PREVIA.length);
+  const ciclo = noCiclo;
   const indice = Math.floor(ciclo / PASSO);
   const dentro = ciclo % PASSO;
   let mistura = dentro < SEGURAR ? 0 : (dentro - SEGURAR) / TROCAR;
@@ -1617,13 +2435,75 @@ function atualizarPrevia(t){
     ? estado.gesto : leitura.gesto;
   if (leitura.confianca) estado.confiancaAlvo = leitura.confianca + Math.sin(s * 7) * 1.6;
 
+  fecharQuadroPrevia(s);
+}
+
+/* O fim comum das três fases da prévia: o rosto continua passando
+   pelas emoções (a emoção atravessa os modos, então a prévia também)
+   e o FPS é o ritmo real do desenho. */
+function fecharQuadroPrevia(s){
   if (estado.emocaoLigada) atualizarRostoPrevia(s);
   else { estado.rostoPresente = false; estado.previaRosto = null; }
-
   const agora = performance.now();
   previaFrames.push(agora);
   previaFrames = previaFrames.filter(x => agora - x < 1000);
   estado.fps = previaFrames.length;
+}
+
+/* --- As fases da câmera gestual na prévia --------------------------
+   Mesma filosofia do resto: nada de desenho fingido. A prévia monta
+   os landmarks das duas mãos em "L" e entrega pro reconhecerFrame()
+   de verdade; quem conta 3-2-1, dá o flash e pinta a moldura é
+   exatamente o código da câmera real. */
+function maoEmLPrevia(pulsoX, pulsoY, sinal){
+  // sinal = pra onde o polegar aponta, em coordenadas cruas.
+  // Indicador de pé, polegar deitado, médio/anelar/mindinho enrolados.
+  const p = (dx, dy) => ({ x: pulsoX + dx * sinal, y: pulsoY + dy });
+  return [
+    p(0, 0),
+    p(.02, -.04), p(.05, -.07), p(.09, -.08), p(.13, -.08),          // polegar
+    p(-.01, -.09), p(-.01, -.15), p(-.01, -.20), p(-.01, -.25),      // indicador
+    p(.01, -.09), p(.015, -.12), p(.02, -.09), p(.02, -.06),         // médio dobrado
+    p(.03, -.085), p(.035, -.11), p(.04, -.085), p(.04, -.06),       // anelar
+    p(.05, -.075), p(.055, -.095), p(.06, -.075), p(.06, -.055),     // mindinho
+  ];
+}
+function atualizarMolduraPrevia(s, sTotal){
+  // As mãos chegam se afastando no primeiro segundo (o ajuste do
+  // vídeo) e depois seguram paradinhas — é a estabilidade de verdade
+  // que dispara a contagem, não um relógio escondido da prévia.
+  const chegada = Math.min(1, s / 1.0);
+  const suave = chegada * chegada * (3 - 2 * chegada);
+  const tremor = Math.sin(sTotal * 2.1) * 0.0025;
+  // Em coordenadas cruas (a projeção espelha): a mão alta abraça o
+  // rosto pela esquerda da tela, a baixa fecha o canto oposto.
+  const alta = maoEmLPrevia(0.86 + (0.875 - 0.86) * suave, 0.47 - 0.05 * suave + tremor, -1);
+  const baixa = maoEmLPrevia(0.56 - 0.02 * suave, 0.88 + 0.04 * suave - tremor, 1);
+  estado.maosAlvo = [alta, baixa];
+  estado.alvo = alta;
+  estado.maoPresente = true;
+  estado.gesto = "FRAME";
+  estado.frameAlvo = reconhecerFrame(estado.maosAlvo);
+}
+function atualizarDesenhoPrevia(s, sTotal){
+  // O indicador percorre um oval, como no vídeo. A mão inteira é
+  // posicionada a partir de onde a ponta do dedo precisa estar, e o
+  // gesto passa pelo reconhecerGesto() real: é o INDEX_UP dele que
+  // faz o traço nascer no registrarTraco().
+  const progresso = Math.min(1, Math.max(0, (s - 0.35) / 3.1));
+  const angulo = -Math.PI / 2 + progresso * Math.PI * 2 * 0.96;
+  // Oval em coordenadas de tela, convertido pra crua (1-x espelha)
+  const telaX = 0.66 + Math.cos(angulo) * 0.14;
+  const telaY = 0.47 + Math.sin(angulo) * 0.19;
+  const ponta = { x: 1 - telaX, y: telaY };
+  const escala = 0.55, esticaY = 1.3;
+  const cx = ponta.x - (-0.09 * escala);
+  const cy = ponta.y - (-0.22 * escala * esticaY);
+  estado.alvo = POSE_INDICADOR.map(([x, y]) =>
+    ({ x: cx + x * escala, y: cy + y * escala * esticaY }));
+  estado.maosAlvo = [estado.alvo];
+  estado.maoPresente = true;
+  estado.gesto = s < 0.3 ? "NONE" : reconhecerGesto(estado.alvo).gesto;
 }
 
 /* --- O rosto da prévia ---------------------------------------------
@@ -1792,7 +2672,7 @@ function ligarPrevia(){
   estado.modo = "previa";
   previaInicio = 0; previaFrames = [];
   marcarLigado("PRÉVIA", "Prévia sem câmera");
-  $("underHint").textContent = "// prévia: a mão alterna os quatro gestos e o rosto passa pelas emoções, pelo mesmo código da câmera";
+  atualizarDica();
 }
 
 /* O interruptor da emoção: desligar devolve todos os frames pra mão,
@@ -1814,6 +2694,49 @@ $("btnEmocao").addEventListener("click", async () => {
     } catch (e) { emocaoIndisponivel(); }
     carregandoRosto = false;
   }
+});
+
+/* O seletor de modo e os controles da câmera gestual. Trocar de modo
+   não desliga a câmera nem a emoção — só muda o que os gestos significam. */
+function atualizarDica(){
+  if (estado.modo === "previa"){
+    $("underHint").textContent = "// prévia: quatro gestos, depois a moldura com contagem e o desenho no ar — tudo pelo mesmo código da câmera";
+    return;
+  }
+  $("underHint").textContent = estado.modoUI === "camera"
+    ? "// duas mãos em L = moldura e foto · palma segurada troca CAMERA/DESENHO · indicador desenha · punho segurado limpa"
+    : "// palma = HUD · pinça = amarelo · joinha = confetes · indicador = foguinho · sorria pra caixa do rosto";
+}
+function trocarModoUI(novo){
+  estado.modoUI = novo;
+  $("modoGestos").setAttribute("aria-pressed", String(novo === "gestos"));
+  $("modoCamera").setAttribute("aria-pressed", String(novo === "camera"));
+  $("camControles").hidden = novo !== "camera";
+  estado.frame = null; estado.frameAlvo = null; estado.contagemInicio = null;
+  estado.frameBloqueado = false; estado.tracoAtual = null;
+  estado.swapProgresso = 0; estado.punhoProgresso = 0;
+  confetes = []; chamas = [];
+  for (const nome of Object.keys(estado.opacidade)) estado.opacidade[nome] = 0;
+  atualizarDica();
+  if (novo === "camera" && estado.modo === "camera")
+    mostrarAviso("RETRO CAM · " + estado.submodo, (estado.tempoQuadro || performance.now() / 1000));
+}
+$("modoGestos").addEventListener("click", () => trocarModoUI("gestos"));
+$("modoCamera").addEventListener("click", () => trocarModoUI("camera"));
+$("subCamera").addEventListener("click", () => trocarSubmodo("CAMERA", (estado.tempoQuadro || performance.now() / 1000)));
+$("subDesenho").addEventListener("click", () => trocarSubmodo("DESENHO", (estado.tempoQuadro || performance.now() / 1000)));
+$("btnFoto").addEventListener("click", () => capturarFoto(null));
+$("btnLimpar").addEventListener("click", () => {
+  estado.tracos = []; estado.tracosPrevia = []; estado.tracoAtual = null;
+  mostrarAviso("DESENHO LIMPO", (estado.tempoQuadro || performance.now() / 1000));
+});
+document.querySelectorAll(".cores button").forEach(botao => {
+  botao.addEventListener("click", () => {
+    estado.corTraco = botao.dataset.cor;
+    estado.tracoAtual = null;   // o próximo pedaço já nasce na cor nova
+    document.querySelectorAll(".cores button").forEach(b =>
+      b.setAttribute("aria-pressed", String(b === botao)));
+  });
 });
 
 /* Botões */
