@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Hand-Tracking AR User Interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,800;1,800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#05080b; --panel:#0a1016; --line:#1c2a36; --line2:#284050;
+    --ink:#e8f2f7; --muted:#8fa6b5; --dim:#5c7181;
+    --cyan:#22d3ee; --cyan-d:#0e7490; --red:#ff2b2b;
+    --yellow:#ffd21f; --orange:#ff7a1a; --green:#34d399;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0; color:var(--ink); font-family:var(--sans);
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(14,116,144,.22), transparent 65%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 20px 40px}
+
+  /* ---------- cabeçalho ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .topbar .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+  .topbar .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .topbar .sp{flex:1}
+  .topbar .local{color:var(--cyan)}
+  h1{font-size:clamp(26px,4.6vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:14px 0 8px}
+  h1 .ar{color:var(--cyan)}
+  .sub{color:var(--muted);font-size:15.5px;line-height:1.55;max-width:640px;margin:0}
+  .sub b{color:var(--ink);font-weight:700}
+
+  /* ---------- palco (vídeo 16:9) ---------- */
+  .stage{
+    position:relative; margin-top:22px; aspect-ratio:16/9; width:100%;
+    background:#04070a; border:1px solid var(--line2); border-radius:14px;
+    overflow:hidden; isolation:isolate;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(34,211,238,.05), 0 0 70px rgba(14,116,144,.10);
+  }
+  .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .stage video{object-fit:cover;transform:scaleX(-1);background:#04070a}
+  .stage canvas{z-index:2;pointer-events:none}
+  /* grade de fundo enquanto a câmera está desligada / na prévia */
+  .gridbg{position:absolute;inset:0;z-index:0;
+    background:
+      linear-gradient(rgba(34,211,238,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,.055) 1px, transparent 1px),
+      radial-gradient(60% 80% at 50% 55%, rgba(14,116,144,.16), transparent 70%),
+      #04070a;
+    background-size:44px 44px,44px 44px,100% 100%,100% 100%;}
+  /* cantos de mira */
+  .corner{position:absolute;width:22px;height:22px;z-index:3;pointer-events:none;opacity:.85}
+  .corner.tl{top:10px;left:10px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);border-top-left-radius:6px}
+  .corner.tr{top:10px;right:10px;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan);border-top-right-radius:6px}
+  .corner.bl{bottom:10px;left:10px;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan);border-bottom-left-radius:6px}
+  .corner.br{bottom:10px;right:10px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);border-bottom-right-radius:6px}
+
+  /* leituras de terminal sobre o vídeo */
+  .readout{position:absolute;z-index:4;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;
+    color:var(--cyan);background:rgba(3,8,12,.62);border:1px solid rgba(34,211,238,.25);
+    padding:5px 9px;border-radius:6px;backdrop-filter:blur(4px);white-space:nowrap}
+  .readout .k{color:var(--dim);font-weight:400}
+  .r-cam{top:16px;left:40px}
+  .r-fps{top:16px;right:40px}
+  .r-gesture{bottom:16px;left:40px;font-size:13px}
+  .r-gesture b{color:#fff;font-weight:700}
+  .r-gesture.pinch{color:var(--yellow);border-color:rgba(255,210,31,.45)}
+  .r-hand{bottom:16px;right:40px}
+  .r-hand .ok{color:var(--green)}
+  .rec{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3a4a57;vertical-align:0;margin-right:6px}
+  .rec.on{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1.6s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* tela inicial / mensagens dentro do palco */
+  .veil{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;text-align:center;padding:24px}
+  .veil[hidden]{display:none}
+  /* com uma tela por cima, os indicadores dos cantos somem (sem colisão) */
+  .stage.veil-on .readout{opacity:0;pointer-events:none}
+  .readout{transition:opacity .25s}
+  /* a tela de erro tem passos pra ler: o palco cresce pra caber tudo */
+  .stage.erro-on{min-height:470px}
+  .veil .mark{width:74px;height:74px;color:var(--cyan);opacity:.9}
+  .veil h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .veil p{margin:0;color:var(--muted);font-size:14px;line-height:1.55;max-width:440px}
+  .veil p code{font-family:var(--mono);font-size:12.5px;color:var(--cyan);background:rgba(34,211,238,.08);padding:1px 6px;border-radius:5px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  button{font-family:var(--sans);cursor:pointer;border-radius:10px;min-height:46px}
+  .btn-main{background:var(--cyan);color:#03222b;border:0;font-weight:800;font-size:15.5px;padding:0 24px;
+    display:inline-flex;align-items:center;gap:9px;box-shadow:0 6px 28px rgba(34,211,238,.35)}
+  .btn-main:hover{background:#4be0f5}
+  .btn-main:disabled{opacity:.55;cursor:wait;box-shadow:none}
+  .btn-ghost{background:rgba(10,16,22,.7);color:var(--ink);border:1px solid var(--line2);font-weight:700;font-size:14px;padding:0 18px}
+  .btn-ghost:hover{border-color:var(--cyan-d);color:var(--cyan)}
+  .spinner{width:38px;height:38px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--cyan);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loadline{font-family:var(--mono);font-size:12.5px;color:var(--cyan);letter-spacing:.05em}
+  .veil.error h2{color:#ffb4b4}
+  .veil .steps{text-align:left;color:var(--muted);font-size:13.5px;line-height:1.7;margin:0;padding-left:20px;max-width:460px}
+  .veil .steps b{color:var(--ink)}
+
+  /* barra embaixo do palco */
+  .underbar{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:46px}
+  .underbar .hint{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.04em;line-height:1.5}
+  .underbar .sp{flex:1}
+  .btn-stop{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:700;font-size:13.5px;padding:0 16px;min-height:40px}
+  .btn-stop:hover{color:#ffb4b4;border-color:#5b2a2a}
+  .btn-stop[hidden]{display:none}
+
+  /* ---------- legenda de gestos ---------- */
+  .gestures{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .gcard{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;transition:border-color .2s, box-shadow .2s}
+  .gcard.active{border-color:var(--cyan-d);box-shadow:0 0 0 1px rgba(34,211,238,.25), 0 10px 30px rgba(0,0,0,.35)}
+  .gcard.active.pinchcard{border-color:#8a6d0a;box-shadow:0 0 0 1px rgba(255,210,31,.3), 0 10px 30px rgba(0,0,0,.35)}
+  .gcard svg{flex:none;width:66px;height:66px}
+  .gcard h3{margin:0 0 3px;font-size:15.5px;font-weight:800}
+  .gcard .code{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--cyan)}
+  .gcard.pinchcard .code{color:var(--yellow)}
+  .gcard p{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .tips{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;color:var(--dim);font-size:13px}
+  .tips span{display:inline-flex;gap:7px;align-items:baseline}
+  .tips i{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:11px}
+  footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11.5px;color:var(--dim);line-height:1.7;letter-spacing:.03em}
+  footer a{color:var(--cyan);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:640px){
+    .wrap{padding:20px 14px 34px}
+    .gestures{grid-template-columns:1fr}
+    .readout{font-size:10.5px;padding:4px 7px}
+    .r-cam{left:34px;top:12px}.r-fps{right:34px;top:12px}
+    .r-gesture{left:34px;bottom:12px;font-size:11.5px}.r-hand{right:34px;bottom:12px}
+    .r-hand{display:none}
+    .veil .mark{display:none}
+    .veil h2{font-size:16.5px}
+    .veil p{font-size:12.5px;line-height:1.45;max-width:320px}
+    .veil{gap:9px;padding:14px}
+    .veil .btns{flex-wrap:nowrap;gap:8px}
+    .btn-main{font-size:13.5px;padding:0 15px;min-height:44px;white-space:nowrap}
+    .btn-ghost{font-size:13px;padding:0 13px;min-height:44px;white-space:nowrap}
+    .stage.erro-on .veil .btns{flex-wrap:wrap}
+    .topbar .hide-s{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rec.on{animation:none}
+    .spinner{animation-duration:1.6s}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">Câmera desligada</span>
+    <span class="sp"></span>
+    <span class="hide-s">MediaPipe Hands ·</span>
+    <span class="local">100% local</span>
+  </div>
+
+  <h1>Hand-Tracking <span class="ar">AR</span> User Interface</h1>
+  <p class="sub">A base da demo do vídeo: a câmera reconhece a sua mão, desenha o esqueleto dela em tempo real e responde a <b>dois gestos</b> — palma aberta abre o HUD circular, pinça dispara o <b>“Pinch detected”</b>. Nada sai do seu aparelho.</p>
+
+  <section class="stage veil-on" id="stage" aria-label="Vídeo da câmera com efeitos de realidade aumentada">
+    <div class="gridbg"></div>
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas"></canvas>
+    <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+
+    <div class="readout r-cam"><span class="rec" id="recDot"></span><span id="camLabel">CAM 01</span></div>
+    <div class="readout r-fps"><span class="k">FPS</span> <span id="fpsOut">--</span></div>
+    <div class="readout r-gesture" id="gestureBox"><span class="k">GESTURE:</span> <b id="gestureOut">NONE</b></div>
+    <div class="readout r-hand"><span class="k">HAND:</span> <span id="handOut">—</span></div>
+
+    <!-- tela inicial -->
+    <div class="veil" id="veilStart">
+      <svg class="mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+        <circle cx="50" cy="50" r="36" stroke="currentColor" stroke-width="2.5" stroke-dasharray="40 14 70 14"/>
+        <circle cx="50" cy="50" r="24" stroke="#ff7a1a" stroke-width="2.5" stroke-dasharray="26 10 26 10 26 10"/>
+        <circle cx="50" cy="6" r="3" fill="#ffd21f"/><circle cx="50" cy="94" r="3" fill="#ffd21f"/>
+        <circle cx="6" cy="50" r="3" fill="#ffd21f"/><circle cx="94" cy="50" r="3" fill="#ffd21f"/>
+        <line x1="18" y1="82" x2="82" y2="18" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+        <circle cx="50" cy="50" r="4" fill="#ff2b2b"/>
+      </svg>
+      <h2>Pronto pra rastrear a sua mão</h2>
+      <p>A câmera só liga quando você clicar, e o vídeo é processado <code>só no seu aparelho</code> — nenhum frame é enviado pra servidor.</p>
+      <div class="btns">
+        <button class="btn-main" id="btnStart" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h9A2.5 2.5 0 0 1 17 8.5v7A2.5 2.5 0 0 1 14.5 18h-9A2.5 2.5 0 0 1 3 15.5v-7Z" stroke="currentColor" stroke-width="2"/><path d="m17 10.5 4-2.5v8l-4-2.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Ligar câmera
+        </button>
+        <button class="btn-ghost" id="btnPreview" type="button">Prévia sem câmera</button>
+      </div>
+    </div>
+
+    <!-- carregando -->
+    <div class="veil" id="veilLoad" hidden>
+      <div class="spinner" role="status" aria-label="Carregando"></div>
+      <div class="loadline" id="loadText">&gt; carregando modelo de mão…</div>
+      <p>Na primeira vez o MediaPipe baixa o modelo (alguns MB). Depois fica em cache e abre rápido.</p>
+    </div>
+
+    <!-- erro / permissão -->
+    <div class="veil error" id="veilError" hidden>
+      <h2 id="errTitle">Não consegui acessar a câmera</h2>
+      <p id="errText"></p>
+      <ol class="steps" id="errSteps"></ol>
+      <div class="btns">
+        <button class="btn-main" id="btnRetry" type="button">Tentar de novo</button>
+        <button class="btn-ghost" id="btnPreview2" type="button">Ver a prévia</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="underbar">
+    <span class="hint" id="underHint">// uma mão por vez · mão inteira no quadro · luz de frente ajuda muito</span>
+    <span class="sp"></span>
+    <button class="btn-stop" id="btnStop" type="button" hidden>Desligar</button>
+  </div>
+
+  <section class="gestures" aria-label="Gestos reconhecidos">
+    <article class="gcard" id="cardOpen">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle cx="50" cy="50" r="45" stroke="#22d3ee" stroke-width="1.5" opacity=".5"/>
+        <circle cx="50" cy="50" r="38" stroke="#22d3ee" stroke-width="3" stroke-dasharray="46 16 80 16"/>
+        <circle cx="50" cy="50" r="26" stroke="#ff7a1a" stroke-width="3" stroke-dasharray="30 11 30 11 30 11"/>
+        <circle cx="50" cy="5" r="3.5" fill="#ffd21f"/><circle cx="50" cy="95" r="3.5" fill="#ffd21f"/>
+        <circle cx="5" cy="50" r="3.5" fill="#ffd21f"/><circle cx="95" cy="50" r="3.5" fill="#ffd21f"/>
+        <line x1="16" y1="84" x2="84" y2="16" stroke="#fff" stroke-width="1.5"/>
+        <g fill="#ff2b2b"><circle cx="50" cy="66" r="3.5"/><circle cx="38" cy="50" r="3"/><circle cx="50" cy="47" r="3"/><circle cx="62" cy="50" r="3"/><circle cx="34" cy="34" r="3"/><circle cx="50" cy="30" r="3"/><circle cx="66" cy="34" r="3"/></g>
+      </svg>
+      <div>
+        <span class="code">OPEN_PALM</span>
+        <h3>Palma aberta</h3>
+        <p>Espalhe os dedos virados pra câmera: o HUD circular ciano nasce na sua mão e segue o movimento, com o número de confiança ao lado.</p>
+      </div>
+    </article>
+    <article class="gcard pinchcard" id="cardPinch">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle cx="50" cy="54" r="40" stroke="#ffd21f" stroke-width="3.5"/>
+        <circle cx="50" cy="54" r="31" stroke="#ff7a1a" stroke-width="3"/>
+        <g stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M50 84 L42 62 L36 48 L40 40"/><path d="M42 62 L44 44 L40 40"/>
+          <path d="M50 84 L52 60 L54 36"/><path d="M50 84 L62 62 L68 42"/>
+        </g>
+        <g fill="#ff2b2b"><circle cx="50" cy="84" r="3.5"/><circle cx="40" cy="40" r="4"/><circle cx="54" cy="36" r="3"/><circle cx="68" cy="42" r="3"/><circle cx="42" cy="62" r="3"/><circle cx="52" cy="60" r="3"/><circle cx="62" cy="62" r="3"/></g>
+      </svg>
+      <div>
+        <span class="code">PINCH</span>
+        <h3>Pinça</h3>
+        <p>Encoste a ponta do polegar na do indicador, com os outros dedos levantados: aparece o círculo amarelo/laranja e o “Pinch detected”.</p>
+      </div>
+    </article>
+  </section>
+
+  <div class="tips">
+    <span><i>01</i> Feche o punho e ele lê <b style="font-family:var(--mono);font-size:12px;color:var(--muted)">FIST</b> — ainda sem efeito, é o próximo passo natural.</span>
+    <span><i>02</i> O vídeo é espelhado, igual preview de webcam: mexeu pra direita, o HUD vai pra direita.</span>
+  </div>
+
+  <footer>
+    BASE · MediaPipe Hands (21 landmarks) + canvas 2D · referência: <a href="https://www.youtube.com/shorts/3XtIIPREjOc" target="_blank" rel="noopener">Shorts de visão computacional</a>, demo 2<br>
+    Pra expandir: novos gestos entram em <span style="color:var(--cyan)">reconhecerGesto()</span>, novos efeitos em <span style="color:var(--cyan)">EFEITOS</span> — o código está comentado nesses pontos.
+  </footer>
+</div>
+
+<!-- MediaPipe Hands: modelo de rastreamento de mão rodando no navegador (WASM/WebGL).
+     O locateFile mais abaixo aponta os arquivos do modelo pro mesmo CDN. -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   HAND-TRACKING AR — base
+   ---------------------------------------------------------------------
+   Como funciona, em 4 passos:
+   1) A câmera (getUserMedia) alimenta o <video>, espelhado por CSS.
+   2) O MediaPipe Hands recebe cada frame e devolve 21 pontos da mão
+      (landmarks), com x/y normalizados entre 0 e 1.
+   3) reconhecerGesto() olha esses pontos e decide: OPEN_PALM, PINCH,
+      FIST ou NONE.  ← gesto novo? É aqui que ele entra.
+   4) Um loop de desenho (requestAnimationFrame) pinta o efeito do
+      gesto + o esqueleto num <canvas> por cima do vídeo.
+      ← efeito novo? Registre em EFEITOS.
+   Nada é enviado pra servidor: o modelo roda inteiro no aparelho.
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const stage = $("stage"), video = $("video"), canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
+/* Ligações do esqueleto (índices dos 21 landmarks do MediaPipe).
+   0 = pulso · 1-4 polegar · 5-8 indicador · 9-12 médio ·
+   13-16 anelar · 17-20 mindinho. A ponta de cada dedo é o último. */
+const LIGACOES = [
+  [0,1],[1,2],[2,3],[3,4],
+  [0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20],
+  [0,17]
+];
+const PONTAS = [4,8,12,16,20];
+
+const estado = {
+  modo: "parado",          // "parado" | "camera" | "previa"
+  pontos: null,            // landmarks já suavizados (o que é desenhado)
+  alvo: null,              // landmarks crus mais recentes
+  maoPresente: false,
+  gesto: "NONE",
+  confianca: 0,            // 0-99, mostrado ao lado do HUD
+  confiancaAlvo: 0,
+  opacidade: { OPEN_PALM: 0, PINCH: 0 },  // fade de cada efeito
+  fps: 0,
+  stream: null,
+  hands: null,
+  processando: false,
+};
+
+/* ---------------------------------------------------------------------
+   Geometria: do landmark (0-1) pro pixel do canvas.
+   O vídeo usa object-fit:cover, então pode sobrar corte nas bordas;
+   esta função refaz essa conta e ainda espelha o x, pra o desenho
+   cair exatamente em cima da mão que aparece na tela.
+   --------------------------------------------------------------------- */
+let L = 0, A = 0; // largura/altura do canvas em pixels CSS
+function redimensionar(){
+  const r = stage.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  L = r.width; A = r.height;
+  canvas.width = Math.round(L * dpr);
+  canvas.height = Math.round(A * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+new ResizeObserver(redimensionar).observe(stage);
+redimensionar();
+
+function projetar(p){
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const escala = Math.max(L / vw, A / vh);
+  const dw = vw * escala, dh = vh * escala;
+  const ox = (L - dw) / 2, oy = (A - dh) / 2;
+  return { x: ox + (1 - p.x) * dw, y: oy + p.y * dh };  // 1-x = espelho
+}
+const dist = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+
+/* =====================================================================
+   GESTOS
+   ---------------------------------------------------------------------
+   A ideia central: medir tudo em relação ao tamanho da própria mão
+   (distância do pulso 0 até a base do médio 9). Assim o gesto não
+   muda quando você aproxima ou afasta a mão da câmera.
+
+   Pra criar um gesto novo (ex.: "V" de vitória):
+   1) escreva a condição com os dedos estendidos + distâncias,
+   2) devolva { gesto:"VICTORY", confianca: ... } na ordem de
+      prioridade certa (do mais específico pro mais genérico),
+   3) registre o desenho dele em EFEITOS, mais abaixo.
+   ===================================================================== */
+function reconhecerGesto(p){
+  const tamanhoMao = dist(p[0], p[9]) || 0.001;
+
+  // Dedo estendido = a ponta está bem mais longe do pulso que a
+  // articulação do meio. Funciona com a mão virada pra qualquer lado.
+  const estendido = (ponta, meio) =>
+    dist(p[ponta], p[0]) > dist(p[meio], p[0]) * 1.08;
+  const dedos = {
+    polegar:   dist(p[4], p[17]) > dist(p[3], p[17]) * 1.05 && dist(p[4], p[5]) > tamanhoMao * 0.35,
+    indicador: estendido(8, 6),
+    medio:     estendido(12, 10),
+    anelar:    estendido(16, 14),
+    mindinho:  estendido(20, 18),
+  };
+  const abertos = Object.values(dedos).filter(Boolean).length;
+
+  // PINÇA: polegar e indicador quase se tocando, com o resto da mão
+  // ainda levantado (senão um punho fechado também contaria).
+  const folgaPinca = dist(p[4], p[8]) / tamanhoMao;
+  const restoAberto = [dedos.medio, dedos.anelar, dedos.mindinho].filter(Boolean).length;
+  if (folgaPinca < 0.42 && restoAberto >= 2){
+    const conf = 99 - Math.min(24, folgaPinca * 55);
+    return { gesto: "PINCH", confianca: conf };
+  }
+
+  // PALMA ABERTA: pelo menos 4 dedos estendidos.
+  if (abertos >= 4){
+    // Confiança a partir do quanto os dedos estão esticados — é esse
+    // número que aparece grande ao lado do HUD, oscilando de verdade.
+    const esticamento = [[8,6],[12,10],[16,14],[20,18]]
+      .map(([t,m]) => dist(p[t], p[0]) / (dist(p[m], p[0]) || 0.001))
+      .reduce((s,v) => s + v, 0) / 4;              // ~1.1 fechado · ~1.45 bem aberto
+    const conf = Math.max(72, Math.min(99, 58 + (esticamento - 1.08) * 115));
+    return { gesto: "OPEN_PALM", confianca: conf };
+  }
+
+  // PUNHO: quase tudo dobrado. Por enquanto é só o rótulo — o efeito
+  // dele é um ótimo próximo passo (registre em EFEITOS).
+  if (abertos <= 1) return { gesto: "FIST", confianca: 88 };
+
+  return { gesto: "NONE", confianca: 0 };  // mão na tela, gesto no meio do caminho
+}
+
+/* Anti-tremida de gesto: só troca depois de alguns frames seguidos
+   lendo a mesma coisa, pra o HUD não piscar na transição. */
+let candidato = "NONE", sequencia = 0;
+function confirmarGesto(leitura){
+  if (leitura.gesto === candidato) sequencia++;
+  else { candidato = leitura.gesto; sequencia = 1; }
+  if (sequencia >= 3 || leitura.gesto === estado.gesto){
+    estado.gesto = leitura.gesto;
+    if (leitura.confianca) estado.confiancaAlvo = leitura.confianca;
+  }
+}
+
+/* =====================================================================
+   EFEITOS AR
+   Cada efeito recebe (mao, t, alfa): os pontos já em pixels, o tempo
+   em segundos (pra girar/pulsar) e a opacidade do fade. Pra plugar
+   um efeito novo, basta adicionar a função neste objeto com o nome
+   do gesto — o loop de desenho cuida do resto.
+   ===================================================================== */
+function centroDaMao(m){
+  // Média do pulso + bases dos dedos: o miolo da palma.
+  const ids = [0,5,9,13,17];
+  return {
+    x: ids.reduce((s,i) => s + m[i].x, 0) / ids.length,
+    y: ids.reduce((s,i) => s + m[i].y, 0) / ids.length,
+  };
+}
+function raioDaMao(m, c){
+  // Do centro até a ponta mais distante, com folga — o HUD abraça a mão.
+  const maior = Math.max(...PONTAS.map(i => dist(m[i], c)), dist(m[0], c));
+  return Math.max(56, Math.min(maior * 1.20, Math.min(L, A) * 0.44));
+}
+function arco(c, r, inicio, fim){ ctx.beginPath(); ctx.arc(c.x, c.y, r, inicio, fim); ctx.stroke(); }
+
+const EFEITOS = {
+
+  /* --- Demo 2, gesto 1: HUD circular da palma aberta ------------- */
+  OPEN_PALM(m, t, alfa){
+    const c = centroDaMao(m), r = raioDaMao(m, c);
+    ctx.save();
+    ctx.globalAlpha = alfa;
+    ctx.lineCap = "round";
+
+    // Linha branca diagonal atravessando o círculo (fica por baixo)
+    const d = r * 1.18 / Math.SQRT2;
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 1.6;
+    ctx.shadowColor = "rgba(255,255,255,.8)"; ctx.shadowBlur = 6;
+    ctx.beginPath(); ctx.moveTo(c.x - d, c.y + d); ctx.lineTo(c.x + d, c.y - d); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Anéis ciano concêntricos, com brilho
+    ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = 14;
+    ctx.strokeStyle = "rgba(34,211,238,.95)"; ctx.lineWidth = 3;
+    arco(c, r, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(34,211,238,.65)";
+    arco(c, r * 0.93, 0, Math.PI * 2);
+    arco(c, r * 0.80, 0, Math.PI * 2);
+
+    // Arcos grossos girando devagar (o "scan" do HUD)
+    ctx.lineWidth = 6; ctx.strokeStyle = "#67e8f9";
+    const giro = t * 0.55;
+    arco(c, r * 0.865, giro, giro + 1.15);
+    arco(c, r * 0.865, giro + Math.PI, giro + Math.PI + 0.7);
+
+    // Anel interno laranja, em arcos, girando pro outro lado
+    ctx.shadowColor = "#ff7a1a"; ctx.shadowBlur = 12;
+    ctx.strokeStyle = "#ff8a2a"; ctx.lineWidth = 4.5;
+    const giro2 = -t * 0.38;
+    for (let i = 0; i < 3; i++){
+      const a0 = giro2 + i * (Math.PI * 2 / 3);
+      arco(c, r * 0.64, a0, a0 + 1.35);
+    }
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,138,42,.55)";
+    arco(c, r * 0.55, 0, Math.PI * 2);
+    ctx.shadowBlur = 0;
+
+    // Marcas de escala (ticks) no topo, como um transferidor
+    ctx.strokeStyle = "rgba(190,240,250,.95)";
+    for (let i = 0; i <= 24; i++){
+      const ang = -Math.PI * 0.82 + (i / 24) * Math.PI * 0.64;
+      const longo = i % 6 === 0;
+      const r1 = r * 1.015, r2 = r * (longo ? 1.10 : 1.06);
+      ctx.lineWidth = longo ? 2.2 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(c.x + Math.cos(ang) * r1, c.y + Math.sin(ang) * r1);
+      ctx.lineTo(c.x + Math.cos(ang) * r2, c.y + Math.sin(ang) * r2);
+      ctx.stroke();
+    }
+
+    // Pontinhos amarelos nos pontos cardeais
+    ctx.shadowColor = "#ffd21f"; ctx.shadowBlur = 10;
+    ctx.fillStyle = "#ffd21f";
+    for (let i = 0; i < 4; i++){
+      const ang = i * Math.PI / 2 - Math.PI / 2;
+      ctx.beginPath();
+      ctx.arc(c.x + Math.cos(ang) * r, c.y + Math.sin(ang) * r, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Nódulos ciano menores entre eles
+    ctx.shadowColor = "#22d3ee"; ctx.fillStyle = "#a5f3fc";
+    for (let i = 0; i < 4; i++){
+      const ang = i * Math.PI / 2 - Math.PI / 4 + t * 0.55;
+      ctx.beginPath();
+      ctx.arc(c.x + Math.cos(ang) * r * 0.93, c.y + Math.sin(ang) * r * 0.93, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+
+    // Número branco grande ao lado (confiança real do gesto).
+    // Se a mão estiver colada na borda direita, o número troca de lado.
+    const numero = String(Math.round(estado.confianca));
+    const fonte = Math.max(34, Math.min(r * 0.62, 84));
+    ctx.font = `800 ${fonte}px Archivo, system-ui, sans-serif`;
+    const larguraNum = ctx.measureText(numero).width;
+    let nx = c.x + r * 1.16;
+    if (nx + larguraNum > L - 10) nx = c.x - r * 1.16 - larguraNum;
+    const ny = Math.max(fonte, Math.min(c.y + fonte * 0.35, A - 14));
+    ctx.shadowColor = "rgba(34,211,238,.9)"; ctx.shadowBlur = 16;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(numero, nx, ny);
+    ctx.shadowBlur = 0;
+    ctx.font = `600 ${Math.max(9, fonte * 0.20)}px "JetBrains Mono", monospace`;
+    ctx.fillStyle = "rgba(103,232,249,.95)";
+    ctx.fillText("CONF %", nx + 2, ny + Math.max(14, fonte * 0.30));
+
+    ctx.restore();
+  },
+
+  /* --- Demo 2, gesto 2: pinça ------------------------------------ */
+  PINCH(m, t, alfa){
+    const c = centroDaMao(m);
+    const pulso = 1 + Math.sin(t * 5) * 0.035;          // respiro do círculo
+    const r = raioDaMao(m, c) * 0.92 * pulso;
+    ctx.save();
+    ctx.globalAlpha = alfa;
+    ctx.lineCap = "round";
+
+    // Círculo duplo amarelo/laranja ao redor da mão
+    ctx.shadowColor = "#ffd21f"; ctx.shadowBlur = 20;
+    ctx.strokeStyle = "#ffd21f"; ctx.lineWidth = 4.5;
+    arco(c, r, 0, Math.PI * 2);
+    ctx.shadowColor = "#ff7a1a";
+    ctx.strokeStyle = "#ff7a1a"; ctx.lineWidth = 3.5;
+    arco(c, r * 0.86, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,210,31,.6)";
+    arco(c, r * 0.79, 0, Math.PI * 2);
+
+    // Arcos de mira girando nas diagonais
+    ctx.lineWidth = 5; ctx.strokeStyle = "#fff3b0";
+    for (let i = 0; i < 4; i++){
+      const a0 = t * 0.9 + i * Math.PI / 2;
+      arco(c, r * 1.06, a0, a0 + 0.5);
+    }
+    ctx.shadowBlur = 0;
+
+    // Alvo pequeno bem no ponto da pinça (meio do polegar/indicador)
+    const p = { x: (m[4].x + m[8].x) / 2, y: (m[4].y + m[8].y) / 2 };
+    ctx.shadowColor = "#ffd21f"; ctx.shadowBlur = 14;
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
+    arco(p, 13 + Math.sin(t * 5) * 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffd21f";
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // "Pinch detected" amarelo com sombra laranja em camadas (o 3D do vídeo)
+    const texto = "Pinch detected";
+    const fonte = Math.max(20, Math.min(r * 0.34, 46));
+    ctx.font = `italic 800 ${fonte}px Archivo, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    const tx = Math.max(ctx.measureText(texto).width / 2 + 8,
+               Math.min(c.x, L - ctx.measureText(texto).width / 2 - 8));
+    const ty = Math.max(fonte + 8, c.y - r - 18);
+    ctx.fillStyle = "#c2410c";
+    for (let i = 5; i >= 1; i--) ctx.fillText(texto, tx + i * 1.1, ty + i * 1.1);
+    ctx.shadowColor = "rgba(255,122,26,.95)"; ctx.shadowBlur = 18;
+    ctx.fillStyle = "#ffd21f";
+    ctx.fillText(texto, tx, ty);
+    ctx.shadowBlur = 0;
+    ctx.textAlign = "left";
+
+    ctx.restore();
+  },
+};
+
+/* Esqueleto da mão: linhas brancas + pontos vermelhos (cena 2 do vídeo).
+   Desenhado por último, pra ficar por cima de qualquer efeito. */
+function desenharEsqueleto(m){
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 4;
+  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  for (const [a,b] of LIGACOES){ ctx.moveTo(m[a].x, m[a].y); ctx.lineTo(m[b].x, m[b].y); }
+  ctx.stroke();
+  ctx.shadowColor = "rgba(255,43,43,.9)"; ctx.shadowBlur = 8;
+  m.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, PONTAS.includes(i) ? 5.5 : 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff2b2b"; ctx.fill();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.stroke();
+  });
+  ctx.restore();
+}
+
+/* ---------------------------------------------------------------------
+   Loop de desenho: roda na taxa da tela, independente do modelo.
+   É ele que suaviza os pontos (interpolação até o alvo), gira os
+   anéis e faz o fade dos efeitos — por isso nada treme nem pisca.
+   --------------------------------------------------------------------- */
+function desenhar(agora){
+  requestAnimationFrame(desenhar);
+  const t = agora / 1000;
+  ctx.clearRect(0, 0, L, A);
+  if (estado.modo === "parado") return;
+
+  if (estado.modo === "previa") atualizarPrevia(t);
+
+  // Suavização: cada ponto anda 40% do caminho até o alvo, por frame.
+  if (estado.alvo){
+    if (!estado.pontos) estado.pontos = estado.alvo.map(p => ({...p}));
+    else estado.pontos.forEach((p, i) => {
+      p.x += (estado.alvo[i].x - p.x) * 0.4;
+      p.y += (estado.alvo[i].y - p.y) * 0.4;
+    });
+  }
+  estado.confianca += (estado.confiancaAlvo - estado.confianca) * 0.08;
+
+  // Fade: o efeito do gesto atual acende, os outros apagam.
+  for (const nome of Object.keys(estado.opacidade)){
+    const alvo = (estado.maoPresente && estado.gesto === nome) ? 1 : 0;
+    estado.opacidade[nome] += (alvo - estado.opacidade[nome]) * 0.14;
+  }
+
+  if (!estado.pontos || !estado.maoPresente) return;
+  const mao = estado.pontos.map(projetar);
+  for (const [nome, alfa] of Object.entries(estado.opacidade))
+    if (alfa > 0.02 && EFEITOS[nome]) EFEITOS[nome](mao, t, Math.min(alfa, 1));
+  desenharEsqueleto(mao);
+}
+requestAnimationFrame(desenhar);
+
+/* Leituras de texto (gesture / fps / mão) — atualizadas à parte,
+   6x por segundo, pra não forçar o DOM a cada frame. */
+setInterval(() => {
+  $("gestureOut").textContent = estado.maoPresente ? estado.gesto : "NONE";
+  $("gestureBox").classList.toggle("pinch", estado.maoPresente && estado.gesto === "PINCH");
+  $("fpsOut").textContent = estado.modo === "parado" ? "--" : String(Math.round(estado.fps));
+  $("handOut").innerHTML = estado.modo === "parado" ? "—"
+    : estado.maoPresente ? '<span class="ok">DETECTED</span>' : "SEARCHING";
+  $("cardOpen").classList.toggle("active", estado.maoPresente && estado.gesto === "OPEN_PALM");
+  $("cardPinch").classList.toggle("active", estado.maoPresente && estado.gesto === "PINCH");
+}, 160);
+
+/* =====================================================================
+   CÂMERA + MEDIAPIPE
+   ===================================================================== */
+let carimbos = [];   // horários dos últimos resultados, pro FPS real
+function aoReceberResultado(res){
+  const agora = performance.now();
+  carimbos.push(agora);
+  carimbos = carimbos.filter(x => agora - x < 1000);
+  estado.fps = carimbos.length;
+
+  const mao = res.multiHandLandmarks && res.multiHandLandmarks[0];
+  if (mao){
+    estado.alvo = mao.map(p => ({ x: p.x, y: p.y }));
+    estado.maoPresente = true;
+    confirmarGesto(reconhecerGesto(estado.alvo));
+  } else {
+    estado.maoPresente = false;
+    estado.gesto = "NONE"; candidato = "NONE"; sequencia = 0;
+    estado.pontos = null; estado.alvo = null;   // evita a mão "voar" ao voltar
+  }
+}
+
+async function prepararModelo(){
+  if (estado.hands) return estado.hands;
+  if (typeof Hands === "undefined")
+    throw new Error("modelo-nao-carregou");
+  const hands = new Hands({
+    // Os arquivos do modelo (WASM + pesos) vêm do mesmo CDN do script.
+    locateFile: arquivo => "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/" + arquivo,
+  });
+  hands.setOptions({
+    maxNumHands: 1,               // 1 mão = mais rápido; sobe pra 2 quando quiser
+    modelComplexity: 1,           // 0 é mais leve, 1 é mais preciso
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6,
+  });
+  hands.onResults(aoReceberResultado);
+  estado.hands = hands;
+  return hands;
+}
+
+/* Manda frames pro modelo um de cada vez: só envia o próximo quando o
+   anterior termina, então nunca acumula fila nem trava a página. */
+async function bombearFrames(){
+  if (estado.modo !== "camera" || estado.processando) return;
+  if (video.readyState >= 2){
+    estado.processando = true;
+    try { await estado.hands.send({ image: video }); }
+    catch (e) { /* frame perdido na troca de câmera: segue o baile */ }
+    estado.processando = false;
+  }
+  requestAnimationFrame(bombearFrames);
+}
+
+function mostrar(id){
+  for (const v of ["veilStart","veilLoad","veilError"]) $(v).hidden = v !== id;
+  stage.classList.toggle("veil-on", !!id);
+  stage.classList.toggle("erro-on", id === "veilError");
+}
+function marcarLigado(rotuloCam, status){
+  mostrar(null);
+  $("btnStop").hidden = false;
+  $("recDot").classList.add("on");
+  $("statusDot").classList.add("on");
+  $("camLabel").textContent = rotuloCam;
+  $("statusText").textContent = status;
+}
+
+async function ligarCamera(){
+  $("btnStart").disabled = true;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+      throw Object.assign(new Error("sem-api"), { name: "SemApi" });
+
+    mostrar("veilLoad");
+    $("loadText").textContent = "> pedindo permissão da câmera…";
+    // Câmera primeiro: o pedido de permissão aparece na hora do clique,
+    // e o modelo carrega enquanto o vídeo já está na tela.
+    estado.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false,
+    });
+    video.srcObject = estado.stream;
+    await video.play();
+
+    $("loadText").textContent = "> carregando modelo de mão (MediaPipe)…";
+    await prepararModelo();
+    // Primeiro frame de aquecimento: é ele que baixa os pesos do modelo.
+    await estado.hands.send({ image: video });
+
+    estado.modo = "camera";
+    carimbos = [];
+    marcarLigado("CAM 01", "Câmera ligada · rastreando");
+    $("underHint").textContent = "// mostre a palma aberta pro HUD · junte polegar e indicador pra pinça";
+    bombearFrames();
+  } catch (erro) {
+    pararTudo(false);
+    mostrarErro(erro);
+  } finally {
+    $("btnStart").disabled = false;
+  }
+}
+
+function mostrarErro(erro){
+  const nome = erro && erro.name;
+  let titulo = "Não consegui acessar a câmera", texto = "", passos = [];
+  if (nome === "NotAllowedError" || nome === "SecurityError"){
+    titulo = "A permissão da câmera foi negada";
+    texto = "O navegador bloqueou o acesso, então não tem vídeo pra rastrear. Leva 10 segundos pra liberar:";
+    passos = [
+      "Toque no <b>cadeado</b> (ou no ícone de câmera) na barra de endereço;",
+      "Em <b>Câmera</b>, escolha <b>Permitir</b>;",
+      "Volte aqui e toque em <b>Tentar de novo</b>. No celular, o caminho é Configurações do navegador → Permissões do site → Câmera.",
+    ];
+  } else if (nome === "NotFoundError" || nome === "OverconstrainedError"){
+    titulo = "Nenhuma câmera encontrada";
+    texto = "O aparelho não relatou nenhuma câmera disponível. Se for um PC com webcam USB, confira se ela está conectada e reconhecida pelo sistema — ou veja a prévia dos efeitos enquanto isso.";
+  } else if (nome === "NotReadableError"){
+    titulo = "A câmera está ocupada";
+    texto = "Outro aplicativo (reunião, OBS, outra aba) está usando a câmera agora. Feche ele e tente de novo.";
+  } else if (nome === "SemApi"){
+    titulo = "Este navegador não expõe a câmera aqui";
+    texto = "A página precisa rodar em contexto seguro (HTTPS) e com permissão de câmera liberada pro quadro onde ela está. Abrindo num navegador atual, tipo Chrome, Edge ou Safari recente, costuma resolver.";
+  } else if (erro && erro.message === "modelo-nao-carregou"){
+    titulo = "O modelo de mão não carregou";
+    texto = "A câmera até abriu, mas o script do MediaPipe não veio do CDN — geralmente é rede ou bloqueador. Confira a conexão e tente de novo.";
+  } else {
+    texto = "Algo falhou ao ligar a câmera" + (nome ? " (" + nome + ")" : "") + ". Tentar de novo costuma resolver; se persistir, a prévia mostra os efeitos funcionando sem câmera.";
+  }
+  $("errTitle").textContent = titulo;
+  $("errText").textContent = texto;
+  $("errSteps").innerHTML = passos.map(p => "<li>" + p + "</li>").join("");
+  mostrar("veilError");
+}
+
+function pararTudo(voltarInicio = true){
+  estado.modo = "parado";
+  estado.maoPresente = false; estado.gesto = "NONE";
+  estado.pontos = null; estado.alvo = null; estado.fps = 0;
+  estado.opacidade.OPEN_PALM = 0; estado.opacidade.PINCH = 0;
+  if (estado.stream){ estado.stream.getTracks().forEach(t => t.stop()); estado.stream = null; }
+  video.srcObject = null;
+  $("btnStop").hidden = true;
+  $("recDot").classList.remove("on");
+  $("statusDot").classList.remove("on");
+  $("camLabel").textContent = "CAM 01";
+  $("statusText").textContent = "Câmera desligada";
+  $("underHint").textContent = "// uma mão por vez · mão inteira no quadro · luz de frente ajuda muito";
+  if (voltarInicio) mostrar("veilStart");
+}
+
+/* =====================================================================
+   PRÉVIA SEM CÂMERA
+   Uma mão sintética que passeia pela tela alternando os dois gestos,
+   usando exatamente o mesmo desenho da câmera real. Serve pra ver o
+   efeito antes de liberar a permissão — e pra testar efeito novo
+   sem precisar ficar fazendo gesto na frente do PC.
+   ===================================================================== */
+const POSE_ABERTA = [
+  [0,.17],[-.06,.11],[-.115,.055],[-.155,0],[-.185,-.05],
+  [-.07,0],[-.09,-.085],[-.10,-.155],[-.11,-.215],
+  [-.02,-.01],[-.02,-.105],[-.02,-.18],[-.02,-.245],
+  [.03,0],[.05,-.09],[.06,-.165],[.07,-.225],
+  [.08,.02],[.11,-.05],[.13,-.105],[.145,-.155]
+];
+const POSE_PINCA = [
+  [0,.17],[-.06,.11],[-.095,.045],[-.105,-.02],[-.108,-.088],
+  [-.07,0],[-.115,-.055],[-.125,-.098],[-.11,-.092],
+  [-.02,-.01],[-.015,-.105],[-.01,-.18],[-.008,-.24],
+  [.03,0],[.055,-.088],[.068,-.16],[.078,-.218],
+  [.08,.02],[.112,-.048],[.134,-.10],[.15,-.15]
+];
+let previaInicio = 0, previaFrames = [];
+function atualizarPrevia(t){
+  if (!previaInicio) previaInicio = t;
+  const s = t - previaInicio;
+  const ciclo = s % 7;                       // 3s palma · 0,6 troca · 3s pinça · troca
+  let mistura;                               // 0 = aberta, 1 = pinça
+  if (ciclo < 3) mistura = 0;
+  else if (ciclo < 3.6) mistura = (ciclo - 3) / 0.6;
+  else if (ciclo < 6.4) mistura = 1;
+  else mistura = 1 - (ciclo - 6.4) / 0.6;
+  mistura = mistura * mistura * (3 - 2 * mistura);   // suaviza a troca
+
+  // Passeio da mão + uma leve inclinação, pra parecer mão de verdade.
+  const cx = 0.5 + Math.sin(s * 0.55) * 0.20;
+  const cy = 0.56 + Math.sin(s * 0.83 + 1.2) * 0.07;
+  const rot = Math.sin(s * 0.7) * 0.16, cos = Math.cos(rot), sen = Math.sin(rot);
+  estado.alvo = POSE_ABERTA.map(([ax,ay], i) => {
+    const [bx,by] = POSE_PINCA[i];
+    const x = ax + (bx - ax) * mistura, y = ay + (by - ay) * mistura;
+    return { x: cx + x * cos - y * sen, y: cy + (x * sen + y * cos) * 1.55 };
+  });
+  estado.maoPresente = true;
+  // A prévia passa pelo MESMO reconhecedor da câmera — se um gesto
+  // novo estiver errado, ele aparece errado aqui também.
+  const leitura = reconhecerGesto(estado.alvo);
+  estado.gesto = leitura.gesto === "NONE" && mistura > 0.05 && mistura < 0.95
+    ? estado.gesto : leitura.gesto;
+  if (leitura.confianca) estado.confiancaAlvo = leitura.confianca + Math.sin(s * 7) * 1.6;
+
+  const agora = performance.now();
+  previaFrames.push(agora);
+  previaFrames = previaFrames.filter(x => agora - x < 1000);
+  estado.fps = previaFrames.length;
+}
+function ligarPrevia(){
+  pararTudo(false);
+  estado.modo = "previa";
+  previaInicio = 0; previaFrames = [];
+  marcarLigado("PRÉVIA", "Prévia sem câmera · mão sintética");
+  $("underHint").textContent = "// prévia: a mão alterna palma aberta e pinça sozinha, pelo mesmo código da câmera";
+}
+
+/* Botões */
+$("btnStart").addEventListener("click", ligarCamera);
+$("btnRetry").addEventListener("click", ligarCamera);
+$("btnPreview").addEventListener("click", ligarPrevia);
+$("btnPreview2").addEventListener("click", ligarPrevia);
+$("btnStop").addEventListener("click", () => pararTudo(true));
+// Trocar de aba com a câmera ligada: solta o hardware.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && estado.modo === "camera") pararTudo(true);
+});
+</script>
+</body>
+</html>
